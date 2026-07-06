@@ -76,7 +76,23 @@ Strings:
         input_path = Path(input_path)
         output_path = Path(output_path) if output_path else input_path.with_name(input_path.stem + "_translated.po")
 
-        po = polib.pofile(str(input_path))
+        if not input_path.exists():
+            print("\nError: Could not open PO file")
+            print(f"File: {input_path}")
+            print("Reason: File does not exist.")
+            print("\nTip:")
+            print("po-localizer translate path/to/translations.po")
+            return
+
+        try:
+            po = polib.pofile(str(input_path))
+        except Exception as error:
+            print("\nError: Could not parse PO file")
+            print(f"File: {input_path}")
+            print(f"Reason: {error}")
+            print("\nTip:")
+            print("Make sure the file is a valid GNU gettext .po file.")
+            return
         untranslated = [e for e in po if e.msgid and not e.msgstr and not e.obsolete]
 
         if limit:
