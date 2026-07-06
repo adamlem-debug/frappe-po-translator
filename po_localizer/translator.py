@@ -10,6 +10,7 @@ from tqdm import tqdm
 from po_localizer.config import OPENAI_API_KEY, OPENAI_MODEL
 from po_localizer.validators import is_safe_translation
 from po_localizer.models import TranslationBatch
+from po_localizer.cost import estimate_cost
 
 
 class POTranslator:
@@ -83,6 +84,26 @@ Strings:
 
         print(f"Loaded from memory: {translated}")
         print(f"Need API translation: {len(api_needed)}")
+
+        if api_needed:
+            estimate = estimate_cost(
+                strings=[e.msgid for e in api_needed],
+                model=OPENAI_MODEL,
+                batch_size=self.batch_size,
+            )
+
+            print("\nCost estimate")
+            print("-------------")
+            print(f"Strings: {estimate.strings}")
+            print(f"Batches: {estimate.batches}")
+            print(f"Estimated input tokens: {estimate.estimated_input_tokens:,}")
+            print(f"Estimated output tokens: {estimate.estimated_output_tokens:,}")
+            print(f"Estimated cost: ${estimate.estimated_cost_usd:.4f}")
+
+            confirm = input("\nProceed? [y/N]: ").strip().lower()
+            if confirm not in ("y", "yes"):
+                print("Cancelled.")
+                return
 
         for start in tqdm(range(0, len(api_needed), self.batch_size), desc="Translating"):
             batch = api_needed[start:start + self.batch_size]
