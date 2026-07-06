@@ -13,7 +13,7 @@ from po_localizer.models import TranslationBatch
 from po_localizer.cost import estimate_cost
 
 
-class POTranslator:
+class LocalizationEngine:
     def __init__(self, glossary: dict, memory, batch_size: int = 50):
         self.glossary = glossary
         self.memory = memory

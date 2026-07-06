@@ -2,7 +2,7 @@ import argparse
 
 from po_localizer.glossary import load_glossary
 from po_localizer.memory import TranslationMemory
-from po_localizer.translator import POTranslator
+from po_localizer.engine import LocalizationEngine
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
     if args.command == "translate":
         glossary = load_glossary(args.glossary)
         memory = TranslationMemory()
-        translator = POTranslator(
+        translator = LocalizationEngine(
             glossary=glossary,
             memory=memory,
             batch_size=args.batch_size,
