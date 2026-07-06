@@ -1,0 +1,4 @@
+polib
+openai
+python-dotenv
+tqdm

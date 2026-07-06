@@ -1,0 +1,21 @@
+[project]
+name = "po-localizer"
+version = "0.1.0"
+description = "AI-assisted PO file localization tool"
+requires-python = ">=3.11"
+dependencies = [
+    "polib",
+    "openai",
+    "python-dotenv",
+    "tqdm"
+]
+
+[project.scripts]
+po-localizer = "po_localizer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["po_localizer*"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

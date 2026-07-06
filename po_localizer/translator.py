@@ -1,0 +1,125 @@
+import json
+import sys
+import time
+from pathlib import Path
+
+import polib
+from openai import OpenAI
+from tqdm import tqdm
+
+from po_localizer.config import OPENAI_API_KEY, OPENAI_MODEL
+from po_localizer.validators import is_safe_translation
+
+
+class POTranslator:
+    def __init__(self, glossary: dict, memory, batch_size: int = 50):
+        self.glossary = glossary
+        self.memory = memory
+        self.batch_size = batch_size
+        self.client = OpenAI(api_key=OPENAI_API_KEY)
+
+    def translate_batch(self, batch):
+        items = [{"id": i, "text": e.msgid} for i, e in enumerate(batch)]
+
+        prompt = f"""
+You are a professional Czech software localization translator.
+
+Translate English UI strings into natural Czech.
+
+Rules:
+- Return JSON only.
+- Preserve placeholders exactly.
+- Preserve HTML tags and Markdown.
+- Do not translate product names like Frappe, ERPNext, Twilio, Exotel.
+- Use consistent terminology from this glossary:
+{json.dumps(self.glossary, ensure_ascii=False, indent=2)}
+
+Return exactly:
+{{
+  "translations": [
+    {{"id": 0, "translation": "..."}}
+  ]
+}}
+
+Strings:
+{json.dumps(items, ensure_ascii=False, indent=2)}
+"""
+
+        response = self.client.responses.create(
+            model=OPENAI_MODEL,
+            input=prompt,
+        )
+
+        data = json.loads(response.output_text)
+        return {x["id"]: x["translation"] for x in data["translations"]}
+
+    def translate_file(self, input_path: str, output_path: str | None = None, limit: int | None = None):
+        input_path = Path(input_path)
+        output_path = Path(output_path) if output_path else input_path.with_name(input_path.stem + "_translated.po")
+
+        po = polib.pofile(str(input_path))
+        untranslated = [e for e in po if e.msgid and not e.msgstr and not e.obsolete]
+
+        if limit:
+            untranslated = untranslated[:limit]
+
+        print(f"Found {len(untranslated)} untranslated strings.")
+        print(f"Model: {OPENAI_MODEL}")
+        print(f"Output: {output_path}")
+
+        translated = 0
+        skipped = 0
+        api_needed = []
+
+        for entry in untranslated:
+            cached = self.memory.get(entry.msgid)
+            if cached and is_safe_translation(entry.msgid, cached):
+                entry.msgstr = cached
+                translated += 1
+            else:
+                api_needed.append(entry)
+
+        print(f"Loaded from memory: {translated}")
+        print(f"Need API translation: {len(api_needed)}")
+
+        for start in tqdm(range(0, len(api_needed), self.batch_size), desc="Translating"):
+            batch = api_needed[start:start + self.batch_size]
+
+            try:
+                result = self.translate_batch(batch)
+            except Exception as e:
+                print("\nAPI error:", e)
+                print("Saving progress before exit...")
+                po.save(str(output_path))
+                self.memory.save()
+                sys.exit(1)
+
+            for i, entry in enumerate(batch):
+                translated_text = result.get(i, "").strip()
+
+                if not translated_text:
+                    skipped += 1
+                    continue
+
+                if not is_safe_translation(entry.msgid, translated_text):
+                    print("\nPlaceholder mismatch:")
+                    print("EN:", entry.msgid)
+                    print("CZ:", translated_text)
+                    skipped += 1
+                    continue
+
+                entry.msgstr = translated_text
+                self.memory.set(entry.msgid, translated_text)
+                translated += 1
+
+            po.save(str(output_path))
+            self.memory.save()
+            time.sleep(0.3)
+
+        po.save(str(output_path))
+        self.memory.save()
+
+        print("\nDone.")
+        print(f"Translated: {translated}")
+        print(f"Skipped: {skipped}")
+        print(f"Saved: {output_path}")
