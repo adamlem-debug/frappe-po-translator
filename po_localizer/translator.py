@@ -20,7 +20,7 @@ class POTranslator:
         self.batch_size = batch_size
         self.client = OpenAI(api_key=OPENAI_API_KEY)
 
-    def translate_batch(self, batch):
+    def translate_batch(self, batch, max_retries: int = 3):
         items = [{"id": i, "text": e.msgid} for i, e in enumerate(batch)]
 
         prompt = f"""
@@ -47,14 +47,29 @@ Strings:
 {json.dumps(items, ensure_ascii=False, indent=2)}
 """
 
-        response = self.client.responses.parse(
-            model=OPENAI_MODEL,
-            input=prompt,
-            text_format=TranslationBatch,
-        )
+        last_error = None
 
-        data = response.output_parsed
-        return {x.id: x.translation for x in data.translations}
+        for attempt in range(1, max_retries + 1):
+            try:
+                response = self.client.responses.parse(
+                    model=OPENAI_MODEL,
+                    input=prompt,
+                    text_format=TranslationBatch,
+                )
+
+                data = response.output_parsed
+                return {x.id: x.translation for x in data.translations}
+
+            except Exception as error:
+                last_error = error
+                wait_seconds = 2 ** attempt
+                print(f"Batch failed, attempt {attempt}/{max_retries}: {error}")
+
+                if attempt < max_retries:
+                    print(f"Retrying in {wait_seconds}s...")
+                    time.sleep(wait_seconds)
+
+        raise last_error
 
     def translate_file(self, input_path: str, output_path: str | None = None, limit: int | None = None):
         input_path = Path(input_path)
