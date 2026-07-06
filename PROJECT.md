@@ -57,7 +57,7 @@ po_localizer/
 - memory.py
 - models.py
 - prompts.py
-- translator.py
+- engine.py
 
 validators/
 
