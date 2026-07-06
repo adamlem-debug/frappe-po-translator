@@ -8,7 +8,7 @@ from openai import OpenAI
 from tqdm import tqdm
 
 from po_localizer.config import OPENAI_API_KEY, OPENAI_MODEL
-from po_localizer.validators import is_safe_translation
+from po_localizer.validators import ValidationPipeline
 from po_localizer.models import TranslationBatch
 from po_localizer.cost import estimate_cost
 
@@ -19,6 +19,7 @@ class POTranslator:
         self.memory = memory
         self.batch_size = batch_size
         self.client = OpenAI(api_key=OPENAI_API_KEY)
+        self.validator = ValidationPipeline()
 
     def translate_batch(self, batch, max_retries: int = 3):
         items = [{"id": i, "text": e.msgid} for i, e in enumerate(batch)]
@@ -91,7 +92,7 @@ Strings:
 
         for entry in untranslated:
             cached = self.memory.get(entry.msgid)
-            if cached and is_safe_translation(entry.msgid, cached):
+            if cached and self.validator.validate(entry.msgid, cached).ok:
                 entry.msgstr = cached
                 translated += 1
             else:
@@ -139,8 +140,10 @@ Strings:
                     skipped += 1
                     continue
 
-                if not is_safe_translation(entry.msgid, translated_text):
-                    print("\nPlaceholder mismatch:")
+                validation = self.validator.validate(entry.msgid, translated_text)
+                if not validation.ok:
+                    print("\nValidation failed:")
+                    print(validation.message)
                     print("EN:", entry.msgid)
                     print("CZ:", translated_text)
                     skipped += 1
