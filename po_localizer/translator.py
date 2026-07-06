@@ -9,6 +9,7 @@ from tqdm import tqdm
 
 from po_localizer.config import OPENAI_API_KEY, OPENAI_MODEL
 from po_localizer.validators import is_safe_translation
+from po_localizer.models import TranslationBatch
 
 
 class POTranslator:
@@ -45,13 +46,14 @@ Strings:
 {json.dumps(items, ensure_ascii=False, indent=2)}
 """
 
-        response = self.client.responses.create(
+        response = self.client.responses.parse(
             model=OPENAI_MODEL,
             input=prompt,
+            text_format=TranslationBatch,
         )
 
-        data = json.loads(response.output_text)
-        return {x["id"]: x["translation"] for x in data["translations"]}
+        data = response.output_parsed
+        return {x.id: x.translation for x in data.translations}
 
     def translate_file(self, input_path: str, output_path: str | None = None, limit: int | None = None):
         input_path = Path(input_path)
