@@ -46,6 +46,8 @@ Terminal presentation is isolated in `terminal.py`.
 
 The localization engine delegates user-facing output to `Terminal` rather than formatting CLI output directly. This keeps translation logic separate from presentation and supports future quiet, verbose, color, and progress modes.
 
+`Terminal` also owns normal, quiet, and verbose output policies so the localization engine does not contain presentation-mode conditionals.
+
 ## Translation Flow
 
 1. User runs:

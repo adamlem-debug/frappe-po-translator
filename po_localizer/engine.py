@@ -111,6 +111,7 @@ Strings:
 
         try:
             po = polib.pofile(str(input_path))
+            self.terminal.debug(f"Loaded PO file: {input_path}")
         except Exception as error:
             self.terminal.print_file_error(
                 title="Could not parse PO file",
@@ -119,10 +120,18 @@ Strings:
                 tip="Make sure the file is a valid GNU gettext .po file.",
             )
             return
-        untranslated = [e for e in po if e.msgid and not e.msgstr and not e.obsolete]
+        untranslated = [
+            entry
+            for entry in po
+            if entry.msgid and not entry.msgstr and not entry.obsolete
+        ]
 
         if limit:
             untranslated = untranslated[:limit]
+
+        self.terminal.debug(
+            f"Selected {len(untranslated)} untranslated entries."
+        )
 
         translated = 0
         skipped = 0
@@ -136,6 +145,13 @@ Strings:
                 translated += 1
             else:
                 api_needed.append(entry)
+
+        self.terminal.debug(
+            f"Translation memory hits: {translated}"
+        )
+        self.terminal.debug(
+            f"Translation memory misses: {len(api_needed)}"
+        )
 
         self.terminal.print_project_summary(
             untranslated=len(untranslated),
@@ -187,6 +203,11 @@ Strings:
             )
             total_batches = len(batch_starts)
 
+            self.terminal.debug(
+                f"Prepared {total_batches} API batches "
+                f"with batch size {self.batch_size}."
+            )
+
             with self.terminal.translation_progress(
                 total_batches
             ) as advance:
@@ -194,6 +215,12 @@ Strings:
                     batch = api_needed[
                         start:start + self.batch_size
                     ]
+                    batch_number = (start // self.batch_size) + 1
+
+                    self.terminal.debug(
+                        f"Starting batch {batch_number}/"
+                        f"{total_batches} with {len(batch)} entries."
+                    )
 
                     try:
                         result = self.translate_batch(batch)
@@ -241,11 +268,18 @@ Strings:
 
                     po.save(str(output_path))
                     self.memory.save()
+                    self.terminal.debug(
+                        f"Saved checkpoint after batch "
+                        f"{batch_number}/{total_batches}."
+                    )
                     advance()
                     time.sleep(0.3)
 
         po.save(str(output_path))
         self.memory.save()
+
+        self.terminal.debug(f"Saved final PO file: {output_path}")
+        self.terminal.debug("Saved translation memory.")
 
         self.terminal.print_result(
             translated=translated,

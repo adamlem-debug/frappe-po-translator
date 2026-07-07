@@ -3,6 +3,7 @@ import argparse
 from po_localizer.engine import LocalizationEngine
 from po_localizer.glossary import load_glossary
 from po_localizer.memory import TranslationMemory
+from po_localizer.terminal import OutputMode, Terminal
 
 
 def main():
@@ -27,6 +28,20 @@ def main():
         action="store_true",
         help="Skip the confirmation prompt.",
     )
+
+    output_group = translate_parser.add_mutually_exclusive_group()
+
+    output_group.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Suppress non-essential terminal output.",
+    )
+    output_group.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Show additional diagnostic output.",
+    )
+
     translate_parser.add_argument(
         "--glossary",
         default="glossaries/frappe_cs.json",
@@ -34,14 +49,23 @@ def main():
 
     args = parser.parse_args()
 
+    if args.quiet:
+        output_mode = OutputMode.QUIET
+    elif args.verbose:
+        output_mode = OutputMode.VERBOSE
+    else:
+        output_mode = OutputMode.NORMAL
+
     if args.command == "translate":
         glossary = load_glossary(args.glossary)
         memory = TranslationMemory()
+        terminal = Terminal(mode=output_mode)
 
         translator = LocalizationEngine(
             glossary=glossary,
             memory=memory,
             batch_size=args.batch_size,
+            terminal=terminal,
         )
 
         translator.translate_file(

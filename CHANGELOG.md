@@ -8,6 +8,7 @@
 - Added elapsed-time and remaining-time estimates to translation progress.
 - Expanded cost estimates with separate input, output, rate, and per-batch breakdowns.
 - Added `--yes` / `-y` to skip the translation confirmation prompt.
+- Added mutually exclusive quiet and verbose output modes.
 
 ## 0.1.7
 

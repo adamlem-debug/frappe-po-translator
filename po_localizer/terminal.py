@@ -1,5 +1,6 @@
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
+from enum import Enum
 from pathlib import Path
 
 from rich.console import Console
@@ -18,17 +19,40 @@ from rich.prompt import Confirm
 from rich.table import Table
 from rich.text import Text
 
+
 INFO_STYLE = "bold blue"
 SUCCESS_STYLE = "bold green"
 WARNING_STYLE = "bold yellow"
 ERROR_STYLE = "bold red"
 
 
+class OutputMode(str, Enum):
+    NORMAL = "normal"
+    QUIET = "quiet"
+    VERBOSE = "verbose"
+
+
 class Terminal:
-    def __init__(self, console: Console | None = None):
+    def __init__(
+        self,
+        console: Console | None = None,
+        mode: OutputMode = OutputMode.NORMAL,
+    ):
         self.console = console or Console()
+        self.mode = mode
+
+    @property
+    def is_quiet(self) -> bool:
+        return self.mode is OutputMode.QUIET
+
+    @property
+    def is_verbose(self) -> bool:
+        return self.mode is OutputMode.VERBOSE
 
     def info(self, message: str) -> None:
+        if self.is_quiet:
+            return
+
         self.console.print(f"[{INFO_STYLE}]ℹ[/] {message}")
 
     def success(self, message: str) -> None:
@@ -40,6 +64,12 @@ class Terminal:
     def error(self, message: str) -> None:
         self.console.print(f"[{ERROR_STYLE}]✗[/] {message}")
 
+    def debug(self, message: str) -> None:
+        if not self.is_verbose:
+            return
+
+        self.console.print(f"[dim]• {message}[/]")
+
     def print_project_summary(
         self,
         *,
@@ -49,6 +79,9 @@ class Terminal:
         loaded_from_memory: int,
         api_needed: int,
     ) -> None:
+        if self.is_quiet:
+            return
+
         table = Table(show_header=False, box=None, padding=(0, 1))
         table.add_column("Field", style="bold")
         table.add_column("Value")
@@ -84,6 +117,9 @@ class Terminal:
         total_cost_usd: float,
         cost_per_batch_usd: float,
     ) -> None:
+        if self.is_quiet:
+            return
+
         table = Table(
             show_header=True,
             header_style="bold cyan",
@@ -143,12 +179,16 @@ class Terminal:
 
     def confirm_translation(self) -> bool:
         return Confirm.ask("Proceed?", default=False, console=self.console)
-    
+
     @contextmanager
     def translation_progress(
         self,
         total_batches: int,
     ) -> Iterator[Callable[[], None]]:
+        if self.is_quiet:
+            yield lambda: None
+            return
+
         progress = Progress(
             SpinnerColumn(style="blue"),
             TextColumn("[bold blue]Translating[/]"),
@@ -259,6 +299,13 @@ class Terminal:
         skipped: int,
         output_path: Path,
     ) -> None:
+        if self.is_quiet:
+            self.console.print(
+                f"Saved: {output_path} "
+                f"(translated: {translated}, skipped: {skipped})"
+            )
+            return
+
         table = Table(show_header=False, box=None, padding=(0, 1))
         table.add_column("Field", style="bold")
         table.add_column("Value")
@@ -281,6 +328,9 @@ class Terminal:
         self,
         failures: Mapping[str, int],
     ) -> None:
+        if self.is_quiet and not failures:
+            return
+
         if not failures:
             self.console.print(
                 Panel(

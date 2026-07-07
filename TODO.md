@@ -15,7 +15,7 @@ Rules:
 
 - Renamed translator.py → engine.py
 
-# 🚀 Current milestone (v0.1.7)
+# 🚀 Current milestone (v0.1.8)
 
 ## Validation Pipeline
 
@@ -39,8 +39,8 @@ Rules:
 - [x] ETA estimation
 - [x] Better cost breakdown
 - [x] `--yes` switch (skip confirmation)
-- [ ] Quiet mode
-- [ ] Verbose mode
+- [x] Quiet mode
+- [x] Verbose mode
 
 ---
 
@@ -151,4 +151,4 @@ Rules:
 
 The next issue is:
 
-➡ ETA estimation
+➡ SQLite backend

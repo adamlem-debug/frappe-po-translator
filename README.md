@@ -12,9 +12,16 @@ AI-assisted localization tool for GNU gettext (.po) files.
 
 ## Usage
 
-Translate a PO file:
+## Translate a PO file:
+po-localizer translate path/to/file.po
 
-```bash
+## Skip the confirmation prompt:
 po-localizer translate path/to/file.po --yes
+
+## Suppress non-essential output:
+po-localizer translate path/to/file.po --quiet
+
+## Show additional diagnostics:
+po-localizer translate path/to/file.po --verbose
 
 Currently under active development.
