@@ -30,7 +30,7 @@ Output .po file
 po_localizer/
 ├── cli.py              # Command-line interface
 ├── config.py           # Environment/config loading
-├── translator.py       # Main translation workflow
+├── engine.py           # Main translation workflow
 ├── memory.py           # Translation memory
 ├── glossary.py         # Glossary loading
 ├── cost.py             # Token/cost estimation
