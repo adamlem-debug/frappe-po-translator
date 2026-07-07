@@ -3,6 +3,7 @@
 ## 0.2.0
 
 - Replaced JSON translation memory storage with a SQLite backend.
+- Added automatic one-time migration from legacy JSON translation memory.
 
 ## 0.1.8
 

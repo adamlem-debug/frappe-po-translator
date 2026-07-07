@@ -42,14 +42,14 @@ Rules:
 - [x] Quiet mode
 - [x] Verbose mode
 
-# 🚀 Current milestone (v0.2.0)
+---
 
-# v0.2.0
+# 🚀 Current milestone (v0.2.0)
 
 ## Translation Memory
 
 - [x] SQLite backend
-- [ ] Automatic migration from JSON
+- [x] Automatic migration from JSON
 - [ ] Search translation memory
 - [ ] Import translation memory
 - [ ] Export translation memory

@@ -106,7 +106,13 @@ Each accepted translation is stored using an atomic SQLite UPSERT. The source st
 
 The save() method is retained for storage-interface compatibility. SQLite writes are committed immediately, so it currently performs no additional work.
 
-Automatic migration from the legacy JSON translation memory is planned separately.
+On startup, the SQLite backend checks for the legacy
+`translation_memory.json` file. A successful migration is recorded in
+the SQLite metadata table so the import runs only once.
+
+Migration uses insert-if-missing behavior. Existing SQLite translations
+take precedence over legacy JSON values. The original JSON file is
+never modified or deleted.
 
 ## Design Principles
 
