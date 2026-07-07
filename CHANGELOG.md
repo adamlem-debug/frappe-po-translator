@@ -5,6 +5,7 @@
 - Added URL validation to ensure translated strings preserve source URLs.
 - Added validation for shell-style variables such as `$NAME` and `${NAME}`.
 - Improved validation errors to report missing and unexpected protected values.
+- Added an end-of-run validation summary grouped by validator.
 
 ## 0.1.5
 

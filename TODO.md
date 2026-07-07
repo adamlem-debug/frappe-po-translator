@@ -25,7 +25,7 @@ Rules:
 - [x] URL validator
 - [x] Variable validator
 - [x] Better validation error messages
-- [ ] Validation summary at end of translation
+- [x] Validation summary at end of translation
 
 ---
 
@@ -151,4 +151,4 @@ Rules:
 
 The next issue is:
 
-➡ Validation summary at end of translation
+➡ Rich terminal output

@@ -1,6 +1,7 @@
 import json
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import polib
@@ -11,6 +12,7 @@ from po_localizer.config import OPENAI_API_KEY, OPENAI_MODEL
 from po_localizer.validators import ValidationPipeline
 from po_localizer.models import TranslationBatch
 from po_localizer.cost import estimate_cost
+
 
 
 class LocalizationEngine:
@@ -71,6 +73,22 @@ Strings:
                     time.sleep(wait_seconds)
 
         raise last_error
+    
+    def _print_validation_summary(
+        self,
+        failures: Counter[str],
+    ) -> None:
+        print("\nValidation summary")
+        print("------------------")
+
+        if not failures:
+            print("No validation failures.")
+            return
+
+        print(f"Total failures: {sum(failures.values())}")
+
+        for validator_name, count in failures.items():
+            print(f"{validator_name}: {count}")
 
     def translate_file(self, input_path: str, output_path: str | None = None, limit: int | None = None):
         input_path = Path(input_path)
@@ -104,6 +122,7 @@ Strings:
 
         translated = 0
         skipped = 0
+        validation_failures: Counter[str] = Counter()
         api_needed = []
 
         for entry in untranslated:
@@ -162,6 +181,10 @@ Strings:
                     print(validation.message)
                     print("EN:", entry.msgid)
                     print("CZ:", translated_text)
+
+                    validator_name = validation.validator or "unknown"
+                    validation_failures[validator_name] += 1
+
                     skipped += 1
                     continue
 
@@ -180,3 +203,5 @@ Strings:
         print(f"Translated: {translated}")
         print(f"Skipped: {skipped}")
         print(f"Saved: {output_path}")
+
+        self._print_validation_summary(validation_failures)

@@ -24,6 +24,7 @@ class ValidationPipeline:
                 return ValidationResult(
                     ok=False,
                     message=f"{validator.name}: {result.message}",
+                    validator=validator.name,
                 )
 
         return ValidationResult(ok=True)

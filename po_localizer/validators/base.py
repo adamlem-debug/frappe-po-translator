@@ -11,6 +11,7 @@ T = TypeVar("T", bound=Hashable)
 class ValidationResult:
     ok: bool
     message: str = ""
+    validator: str | None = None
 
 
 class Validator:
