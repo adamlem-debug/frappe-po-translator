@@ -38,7 +38,7 @@ Rules:
 - [x] Better progress bar
 - [x] ETA estimation
 - [x] Better cost breakdown
-- [ ] `--yes` switch (skip confirmation)
+- [x] `--yes` switch (skip confirmation)
 - [ ] Quiet mode
 - [ ] Verbose mode
 

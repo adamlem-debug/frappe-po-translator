@@ -90,7 +90,13 @@ Strings:
 
         raise last_error
 
-    def translate_file(self, input_path: str, output_path: str | None = None, limit: int | None = None):
+    def translate_file(
+        self,
+        input_path: str,
+        output_path: str | None = None,
+        limit: int | None = None,
+        assume_yes: bool = False,
+    ):
         input_path = Path(input_path)
         output_path = Path(output_path) if output_path else input_path.with_name(input_path.stem + "_translated.po")
 
@@ -166,7 +172,10 @@ Strings:
                 ),
             )
 
-            if not self.terminal.confirm_translation():
+            if (
+                not assume_yes
+                and not self.terminal.confirm_translation()
+            ):
                 self.terminal.print_cancelled()
                 return
 
