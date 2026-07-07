@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.7
+- Added Markdown validation for inline code, fenced code blocks, links, images, and autolinks.
+
 ## 0.1.5
 
 - Added Validation Pipeline

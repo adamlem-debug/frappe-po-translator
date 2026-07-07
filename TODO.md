@@ -21,7 +21,7 @@ Rules:
 
 - [x] Placeholder validator
 - [x] HTML validator
-- [ ] Markdown validator
+- [x] Markdown validator
 - [ ] URL validator
 - [ ] Variable validator
 - [ ] Better validation error messages
