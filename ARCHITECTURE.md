@@ -28,7 +28,6 @@ Output .po file
 
 ```text
 po_localizer/
-├── check.py             # Read-only validation of translated PO entries
 ├── cli.py
 ├── config.py
 ├── cost.py
@@ -49,17 +48,6 @@ po_localizer/
 The analyzer calculates translation completion and structural metadata
 without modifying the source file. The CLI delegates analysis to
 `POStatisticsAnalyzer`, while `Terminal` renders the report.
-
-## PO Validation Command
-
-`check.py` performs read-only validation of existing PO translations.
-
-`POChecker` loads translated, non-obsolete entries and runs each
-source/translation pair through the existing `ValidationPipeline`.
-It returns structured validation issues to the CLI.
-
-The command never modifies the PO file. A failed check returns a
-non-zero exit code, allowing it to be used in CI workflows.
 
 ## Terminal Output
 
@@ -172,3 +160,12 @@ providers/
 ```
 
 The translator should depend on a provider interface, not directly on OpenAI.
+
+## Glossary Management
+
+`glossary.py` owns glossary loading, validation, mutation, import, and export.
+The CLI delegates operations while `Terminal` renders results.
+
+## Interactive Review
+
+`review.py` owns the interactive review workflow. It loads translated PO entries, delegates prompts and rendering to `Terminal`, validates edits through `ValidationPipeline`, and writes to a separate reviewed PO file by default.

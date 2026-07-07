@@ -1,9 +1,10 @@
 import argparse
 
 from po_localizer.engine import LocalizationEngine
-from po_localizer.glossary import load_glossary
+from po_localizer.glossary import Glossary, load_glossary
 from po_localizer.check import POChecker
 from po_localizer.memory import TranslationMemory
+from po_localizer.review import ReviewSession
 from po_localizer.stats import POStatisticsAnalyzer
 from po_localizer.terminal import OutputMode, Terminal
 
@@ -60,6 +61,69 @@ def build_parser() -> argparse.ArgumentParser:
         help="Validate translated entries in a PO file.",
     )
     check_parser.add_argument("input")
+
+
+
+    review_parser = subparsers.add_parser(
+        "review",
+        help="Interactively review existing translations.",
+    )
+    review_parser.add_argument("input")
+    review_parser.add_argument("--output", default=None)
+    review_parser.add_argument("--limit", type=int, default=None)
+
+    glossary_parser = subparsers.add_parser(
+        "glossary",
+        help="Manage glossary entries.",
+    )
+    glossary_parser.add_argument(
+        "--file",
+        default="glossaries/frappe_cs.json",
+        help="Glossary JSON file.",
+    )
+    glossary_subparsers = glossary_parser.add_subparsers(
+        dest="glossary_command",
+        required=True,
+    )
+
+    glossary_list = glossary_subparsers.add_parser(
+        "list",
+        help="List or search glossary entries.",
+    )
+    glossary_list.add_argument(
+        "query",
+        nargs="?",
+        default=None,
+    )
+
+    glossary_set = glossary_subparsers.add_parser(
+        "set",
+        help="Add or update a glossary entry.",
+    )
+    glossary_set.add_argument("source")
+    glossary_set.add_argument("target")
+
+    glossary_remove = glossary_subparsers.add_parser(
+        "remove",
+        help="Remove a glossary entry.",
+    )
+    glossary_remove.add_argument("source")
+
+    glossary_import = glossary_subparsers.add_parser(
+        "import",
+        help="Import glossary entries from JSON.",
+    )
+    glossary_import.add_argument("path")
+    glossary_import.add_argument(
+        "--overwrite",
+        action="store_true",
+    )
+
+    glossary_export = glossary_subparsers.add_parser(
+        "export",
+        help="Export glossary entries to JSON.",
+    )
+    glossary_export.add_argument("path")
 
     memory_parser = subparsers.add_parser(
         "memory",
@@ -168,6 +232,81 @@ def main() -> None:
             raise SystemExit(1)
 
         return
+
+    if args.command == "review":
+        try:
+            result = ReviewSession(terminal).run(
+                input_path=args.input,
+                output_path=args.output,
+                limit=args.limit,
+            )
+            terminal.print_review_result(result)
+        except (OSError, ValueError) as error:
+            terminal.print_command_error(
+                title="Could not review PO file",
+                message=str(error),
+            )
+            raise SystemExit(1) from error
+        return
+
+    if args.command == "glossary":
+        glossary = Glossary(args.file)
+
+        try:
+            if args.glossary_command == "list":
+                entries = glossary.list_entries(args.query)
+                terminal.print_glossary_entries(
+                    path=args.file,
+                    entries=entries,
+                    query=args.query,
+                )
+                return
+
+            if args.glossary_command == "set":
+                glossary.set(args.source, args.target)
+                terminal.success(
+                    f'Glossary entry saved: "{args.source}".'
+                )
+                return
+
+            if args.glossary_command == "remove":
+                removed = glossary.remove(args.source)
+
+                if removed:
+                    terminal.success(
+                        f'Glossary entry removed: "{args.source}".'
+                    )
+                else:
+                    terminal.warning(
+                        f'Glossary entry not found: "{args.source}".'
+                    )
+                return
+
+            if args.glossary_command == "import":
+                result = glossary.import_json(
+                    args.path,
+                    overwrite=args.overwrite,
+                )
+                terminal.print_glossary_import_result(
+                    path=args.path,
+                    result=result,
+                    overwrite=args.overwrite,
+                )
+                return
+
+            if args.glossary_command == "export":
+                exported = glossary.export_json(args.path)
+                terminal.success(
+                    f"Exported {exported} glossary entries "
+                    f"to {args.path}."
+                )
+                return
+        except (OSError, ValueError) as error:
+            terminal.print_command_error(
+                title="Glossary error",
+                message=str(error),
+            )
+            raise SystemExit(1) from error
 
     if args.command == "memory":
         memory = TranslationMemory()

@@ -72,16 +72,25 @@ The report includes completion, fuzzy and obsolete entries, plural
 entries, comments, and protected content such as placeholders, HTML,
 Markdown, URLs, and variables.
 
-## Validate a PO file
+## Currently under active development.
 
-Check existing translations without modifying the file:
+## Glossary management
 
 ```bash
-po-localizer check path/to/file.po
+po-localizer glossary list
+po-localizer glossary set "Invoice" "Faktura"
+po-localizer glossary remove "Invoice"
+po-localizer glossary import glossary.json
+po-localizer glossary export glossary.json
 ```
 
-The command validates placeholders, HTML, Markdown, URLs, and variables.
-It exits with status 1 when validation issues are found, making it
-suitable for scripts and CI pipelines.
+## Interactive review
 
-## Currently under active development.
+Review translated entries without modifying the source file:
+
+```bash
+po-localizer review path/to/file.po
+```
+
+Use `--output` to choose the reviewed file and `--limit` for a shorter session.
+Actions are accept, edit, skip, and quit. Edited translations pass through the validation pipeline before being saved.

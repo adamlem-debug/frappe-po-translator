@@ -6,7 +6,9 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from po_localizer.check import POCheckResult
+    from po_localizer.glossary import GlossaryImportResult
     from po_localizer.memory import ImportResult, MemoryEntry
+    from po_localizer.review import ReviewResult
     from po_localizer.stats import POStatistics
 
 from rich.console import Console
@@ -21,7 +23,7 @@ from rich.progress import (
     TimeElapsedColumn,
     TimeRemainingColumn,
 )
-from rich.prompt import Confirm
+from rich.prompt import Confirm, Prompt
 from rich.table import Table
 from rich.text import Text
 
@@ -554,6 +556,159 @@ class Terminal:
                 title=title,
                 title_align="left",
                 border_style="red",
+                expand=False,
+            )
+        )
+
+
+
+    def print_review_item(
+        self,
+        *,
+        position: int,
+        total: int,
+        source: str,
+        translation: str,
+        plural_index: int | None,
+        references: list[tuple[str, str]],
+    ) -> None:
+        body = Text()
+        body.append("Source:\n", style="bold")
+        body.append(f"{source}\n\n")
+        body.append("Translation:\n", style="bold")
+        body.append(translation)
+
+        if plural_index is not None:
+            body.append(
+                f"\n\nPlural form: {plural_index}",
+                style="dim",
+            )
+
+        if references:
+            rendered = ", ".join(
+                f"{file}:{line}" if line else file
+                for file, line in references[:3]
+            )
+            body.append(f"\nReferences: {rendered}", style="dim")
+
+        self.console.print(
+            Panel(
+                body,
+                title=f"Review {position}/{total}",
+                title_align="left",
+                border_style="cyan",
+                expand=False,
+            )
+        )
+
+    def prompt_review_action(self) -> str:
+        choice = Prompt.ask(
+            "Action",
+            choices=["a", "e", "s", "q"],
+            default="a",
+            console=self.console,
+        )
+        return {
+            "a": "accept",
+            "e": "edit",
+            "s": "skip",
+            "q": "quit",
+        }[choice]
+
+    def prompt_review_translation(self, current: str) -> str:
+        return Prompt.ask(
+            "Translation",
+            default=current,
+            console=self.console,
+        )
+
+    def print_review_result(self, result: "ReviewResult") -> None:
+        table = Table(show_header=False, box=None, padding=(0, 1))
+        table.add_column("Field", style="bold")
+        table.add_column("Value", justify="right")
+        table.add_row("Reviewed", str(result.reviewed))
+        table.add_row("Accepted", str(result.accepted))
+        table.add_row("Edited", str(result.edited))
+        table.add_row("Skipped", str(result.skipped))
+        table.add_row("Saved", str(result.output_path))
+        table.add_row(
+            "Status",
+            "stopped early" if result.stopped_early else "complete",
+        )
+        self.console.print(
+            Panel(
+                table,
+                title="Review summary",
+                title_align="left",
+                border_style="green",
+                expand=False,
+            )
+        )
+
+    def print_glossary_entries(
+        self,
+        *,
+        path: str,
+        entries: list[tuple[str, str]],
+        query: str | None,
+    ) -> None:
+        if not entries:
+            self.warning("No glossary entries found.")
+            return
+
+        table = Table(
+            show_header=True,
+            header_style="bold cyan",
+        )
+        table.add_column("Source")
+        table.add_column("Target")
+
+        for source, target in entries:
+            table.add_row(source, target)
+
+        title = "Glossary"
+
+        if query:
+            title += f': "{query}"'
+
+        self.console.print(
+            Panel(
+                table,
+                title=title,
+                title_align="left",
+                border_style="cyan",
+                expand=False,
+                subtitle=path,
+            )
+        )
+        self.info(f"Entries: {len(entries)}")
+
+    def print_glossary_import_result(
+        self,
+        *,
+        path: str,
+        result: "GlossaryImportResult",
+        overwrite: bool,
+    ) -> None:
+        table = Table(show_header=False, box=None, padding=(0, 1))
+        table.add_column("Field", style="bold")
+        table.add_column("Value", justify="right")
+
+        table.add_row("File", path)
+        table.add_row("Imported", str(result.imported))
+        table.add_row("Skipped existing", str(result.skipped))
+        table.add_row("Invalid", str(result.invalid))
+        table.add_row(
+            "Overwrite mode",
+            "enabled" if overwrite else "disabled",
+        )
+
+        self.console.print(
+            Panel(
+                table,
+                title="Glossary import",
+                title_align="left",
+                border_style="green",
                 expand=False,
             )
         )
