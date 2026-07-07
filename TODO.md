@@ -50,9 +50,9 @@ Rules:
 
 - [x] SQLite backend
 - [x] Automatic migration from JSON
-- [ ] Search translation memory
-- [ ] Import translation memory
-- [ ] Export translation memory
+- [x] Search translation memory
+- [x] Import translation memory
+- [x] Export translation memory
 
 ---
 

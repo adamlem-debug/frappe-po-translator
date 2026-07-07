@@ -6,7 +6,7 @@ from po_localizer.memory import TranslationMemory
 from po_localizer.terminal import OutputMode, Terminal
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="po-localizer")
     subparsers = parser.add_subparsers(
         dest="command",
@@ -47,19 +47,65 @@ def main():
         default="glossaries/frappe_cs.json",
     )
 
-    args = parser.parse_args()
+    memory_parser = subparsers.add_parser(
+        "memory",
+        help="Manage translation memory.",
+    )
+    memory_subparsers = memory_parser.add_subparsers(
+        dest="memory_command",
+        required=True,
+    )
 
-    if args.quiet:
-        output_mode = OutputMode.QUIET
-    elif args.verbose:
-        output_mode = OutputMode.VERBOSE
-    else:
-        output_mode = OutputMode.NORMAL
+    search_parser = memory_subparsers.add_parser(
+        "search",
+        help="Search source and target text.",
+    )
+    search_parser.add_argument("query")
+    search_parser.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+        help="Maximum number of results.",
+    )
+
+    import_parser = memory_subparsers.add_parser(
+        "import",
+        help="Import translations from JSON.",
+    )
+    import_parser.add_argument("path")
+    import_parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace existing translations with imported values.",
+    )
+
+    export_parser = memory_subparsers.add_parser(
+        "export",
+        help="Export translations to JSON.",
+    )
+    export_parser.add_argument("path")
+
+    return parser
+
+
+def resolve_output_mode(args: argparse.Namespace) -> OutputMode:
+    if getattr(args, "quiet", False):
+        return OutputMode.QUIET
+
+    if getattr(args, "verbose", False):
+        return OutputMode.VERBOSE
+
+    return OutputMode.NORMAL
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
 
     if args.command == "translate":
         glossary = load_glossary(args.glossary)
         memory = TranslationMemory()
-        terminal = Terminal(mode=output_mode)
+        terminal = Terminal(mode=resolve_output_mode(args))
 
         translator = LocalizationEngine(
             glossary=glossary,
@@ -74,6 +120,46 @@ def main():
             limit=args.limit,
             assume_yes=args.yes,
         )
+        return
+
+    if args.command == "memory":
+        memory = TranslationMemory()
+        terminal = Terminal()
+
+        try:
+            if args.memory_command == "search":
+                entries = memory.search(
+                    query=args.query,
+                    limit=args.limit,
+                )
+                terminal.print_memory_search_results(
+                    query=args.query,
+                    entries=entries,
+                )
+                return
+
+            if args.memory_command == "import":
+                result = memory.import_json(
+                    args.path,
+                    overwrite=args.overwrite,
+                )
+                terminal.print_memory_import_result(
+                    path=args.path,
+                    result=result,
+                    overwrite=args.overwrite,
+                )
+                return
+
+            if args.memory_command == "export":
+                exported = memory.export_json(args.path)
+                terminal.print_memory_export_result(
+                    path=args.path,
+                    exported=exported,
+                )
+                return
+        except (OSError, ValueError) as error:
+            terminal.print_memory_error(str(error))
+            raise SystemExit(1) from error
 
 
 if __name__ == "__main__":

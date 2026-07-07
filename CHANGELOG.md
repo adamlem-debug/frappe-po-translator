@@ -4,6 +4,7 @@
 
 - Replaced JSON translation memory storage with a SQLite backend.
 - Added automatic one-time migration from legacy JSON translation memory.
+- Added translation-memory search, JSON import, and JSON export commands.
 
 ## 0.1.8
 

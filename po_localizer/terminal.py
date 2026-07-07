@@ -2,6 +2,10 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from enum import Enum
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from po_localizer.memory import ImportResult, MemoryEntry
 
 from rich.console import Console
 from rich.panel import Panel
@@ -320,6 +324,96 @@ class Terminal:
                 title="Translation complete",
                 title_align="left",
                 border_style="green",
+                expand=False,
+            )
+        )
+
+
+    def print_memory_search_results(
+        self,
+        *,
+        query: str,
+        entries: list["MemoryEntry"],
+    ) -> None:
+        if not entries:
+            self.warning(
+                f'No translation-memory entries matched "{query}".'
+            )
+            return
+
+        table = Table(
+            show_header=True,
+            header_style="bold cyan",
+        )
+        table.add_column("Source", overflow="fold")
+        table.add_column("Target", overflow="fold")
+        table.add_column("Updated", no_wrap=True)
+
+        for entry in entries:
+            table.add_row(
+                entry.source,
+                entry.target,
+                entry.updated_at,
+            )
+
+        self.console.print(
+            Panel(
+                table,
+                title=f'Translation memory search: "{query}"',
+                title_align="left",
+                border_style="cyan",
+                expand=False,
+            )
+        )
+        self.info(f"Results: {len(entries)}")
+
+    def print_memory_import_result(
+        self,
+        *,
+        path: str,
+        result: "ImportResult",
+        overwrite: bool,
+    ) -> None:
+        table = Table(show_header=False, box=None, padding=(0, 1))
+        table.add_column("Field", style="bold")
+        table.add_column("Value", justify="right")
+
+        table.add_row("File", path)
+        table.add_row("Imported", str(result.imported))
+        table.add_row("Skipped existing", str(result.skipped))
+        table.add_row("Invalid", str(result.invalid))
+        table.add_row(
+            "Overwrite mode",
+            "enabled" if overwrite else "disabled",
+        )
+
+        self.console.print(
+            Panel(
+                table,
+                title="Translation memory import",
+                title_align="left",
+                border_style="green",
+                expand=False,
+            )
+        )
+
+    def print_memory_export_result(
+        self,
+        *,
+        path: str,
+        exported: int,
+    ) -> None:
+        self.success(
+            f"Exported {exported} translation-memory entries to {path}."
+        )
+
+    def print_memory_error(self, message: str) -> None:
+        self.console.print(
+            Panel(
+                message,
+                title="Translation memory error",
+                title_align="left",
+                border_style="red",
                 expand=False,
             )
         )

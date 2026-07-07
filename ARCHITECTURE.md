@@ -114,6 +114,20 @@ Migration uses insert-if-missing behavior. Existing SQLite translations
 take precedence over legacy JSON values. The original JSON file is
 never modified or deleted.
 
+Translation-memory management is exposed through dedicated CLI commands:
+
+```text
+memory search
+memory import
+memory export
+```
+
+Search, import, and export logic remains inside TranslationMemory.
+The CLI only coordinates commands, while Terminal renders results.
+
+JSON imports preserve existing SQLite values by default. Replacement
+requires the explicit --overwrite option.
+
 ## Design Principles
 
 - Reliability over speed
