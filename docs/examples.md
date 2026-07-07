@@ -1,54 +1,70 @@
 # Examples
 
+A complete fixture project is available in [`examples/`](../examples/).
+
+## Inspect the bundled PO file
+
+```bash
+po-localizer stats examples/messages.po
+po-localizer check examples/messages.po
+```
+
+## Review three translations
+
+```bash
+po-localizer review examples/messages.po --limit 3
+```
+
+The reviewed file is written to `examples/messages_reviewed.po` unless an
+output path is supplied.
+
+## Use the example glossary
+
+```bash
+po-localizer glossary --file examples/glossary.json list
+po-localizer glossary --file examples/glossary.json list "Settings"
+```
+
+## Import example memory
+
+```bash
+po-localizer memory import examples/memory.json
+po-localizer memory search "Save"
+```
+
 ## Translate a small sample
 
-```bash
-po-localizer translate messages.po --limit 5
-```
-
-## Translate without confirmation
+The translation command requires an OpenAI API key:
 
 ```bash
-po-localizer translate messages.po --yes
-```
-
-## Choose output and glossary
-
-```bash
-po-localizer translate messages.po   --output build/messages_cs.po   --glossary glossaries/project_cs.json
+po-localizer translate examples/messages.po \
+  --output examples/messages_translated.po \
+  --glossary examples/glossary.json \
+  --limit 2
 ```
 
 ## Script-friendly validation
 
 ```bash
-po-localizer check messages.po
+po-localizer check examples/messages.po
+
 if [ $? -ne 0 ]; then
   echo "PO validation failed"
   exit 1
 fi
 ```
 
-## Inspect completion
+## Quiet automation
 
 ```bash
-po-localizer stats messages.po
+po-localizer translate examples/messages.po \
+  --output examples/messages_translated.po \
+  --glossary examples/glossary.json \
+  --yes \
+  --quiet
 ```
 
-## Review five translations
-
-```bash
-po-localizer review messages.po --limit 5
-```
-
-## Build a project glossary
-
-```bash
-po-localizer glossary --file glossaries/project_cs.json set "Workspace" "Pracovní prostor"
-po-localizer glossary --file glossaries/project_cs.json set "Invoice" "Faktura"
-po-localizer glossary --file glossaries/project_cs.json list
-```
-
-## Backup memory before clearing
+## Memory backup
 
 ```bash
 po-localizer memory export memory_backup.json
@@ -57,6 +73,8 @@ po-localizer memory import memory_backup.json
 ```
 
 ## Windows Git Bash
+
+Use forward slashes or quote the path:
 
 ```bash
 po-localizer check "C:/Users/Admin/Documents/project/locale/cs.po"

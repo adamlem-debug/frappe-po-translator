@@ -1,68 +1,65 @@
 # Release checklist
 
-Use this checklist for the `v1.0.0` release and future releases.
+## Repository safety
 
-## Before tagging
-
+- [ ] `.env` is not tracked.
+- [ ] `.coverage`, `.pytest_cache`, `__pycache__`, build output, SQLite files,
+      editable-install metadata, and generated PO files are not tracked.
 - [ ] The working tree is clean.
-- [ ] `main` is up to date with `origin/main`.
-- [ ] The version in `po_localizer/__init__.py` matches the intended tag.
-- [ ] `CHANGELOG.md` contains the release notes.
-- [ ] `TODO.md` reflects the completed milestone.
-- [ ] The full test suite passes.
-- [ ] Coverage meets the configured threshold.
-- [ ] The package compiles.
-- [ ] Wheel and source distribution build successfully.
-- [ ] `twine check` passes for every distribution.
-- [ ] A clean virtual environment can install the wheel.
-- [ ] `po-localizer --help` works from the wheel installation.
-- [ ] Local secrets, databases, coverage files, and generated PO files are not tracked.
+- [ ] `main` is current with `origin/main`.
 
-## Build verification
+Check tracked sensitive/generated files:
+
+```bash
+git ls-files | grep -E '(^|/)(\.env|\.coverage|translation_memory\.db)$'
+git ls-files | grep -E '(__pycache__|\.pyc$|^dist/|^build/|\.egg-info/)'
+```
+
+Both commands should produce no output.
+
+## Quality gates
+
+- [ ] `python -m pytest --cov=po_localizer --cov-report=term-missing` passes.
+- [ ] Coverage meets the configured threshold.
+- [ ] `python -m compileall po_localizer tests` passes.
+- [ ] GitHub Actions is green.
+- [ ] `po-localizer stats examples/messages.po` succeeds.
+- [ ] `po-localizer check examples/messages.po` succeeds.
+- [ ] `python benchmarks/benchmark_core.py` completes.
+
+## Package verification
 
 ```bash
 python -m pip install -e ".[test,release]"
-python -m pytest --cov=po_localizer --cov-report=term-missing
-python -m compileall po_localizer tests
 rm -rf build dist
 python -m build
 python -m twine check dist/*
 ```
 
-On Windows PowerShell, remove build artifacts with:
+- [ ] Wheel and sdist are both created.
+- [ ] Archive contents contain no secrets, databases, coverage data, caches, or
+      generated translations.
+- [ ] A clean virtual environment installs the wheel.
+- [ ] `po-localizer --help` works from the wheel installation.
 
-```powershell
-Remove-Item -Recurse -Force build, dist -ErrorAction SilentlyContinue
-```
+## Release metadata
 
-## Clean wheel-install test
+- [ ] `po_localizer.__version__` is `1.0.0`.
+- [ ] `CHANGELOG.md` includes the final v1.0.0 notes.
+- [ ] `TODO.md` marks the public-release milestone complete.
+- [ ] `docs/release-notes-v1.0.0.md` is final.
+
+## GitHub release
 
 ```bash
-python -m venv .release-venv
+git push origin main
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0
 ```
 
-Activate the environment, then run:
+- [ ] Create GitHub Release `po-localizer v1.0.0`.
+- [ ] Attach the wheel and source distribution.
+- [ ] Paste the prepared release notes.
+- [ ] Verify both assets download successfully.
 
-```bash
-python -m pip install --upgrade pip
-python -m pip install dist/po_localizer-1.0.0-py3-none-any.whl
-po-localizer --help
-po-localizer stats --help
-```
-
-Delete `.release-venv` after testing.
-
-## Publish
-
-1. Push the release commit to `main`.
-2. Create and push the annotated tag.
-3. Create a GitHub Release using the same tag.
-4. Publishing the GitHub Release triggers the PyPI workflow.
-5. Verify the package page and installation command on PyPI.
-
-## After publishing
-
-- [ ] Install `po-localizer==<version>` from PyPI in a clean environment.
-- [ ] Run `po-localizer --help`.
-- [ ] Verify the GitHub Release assets and notes.
-- [ ] Announce or document any known limitations.
+PyPI publication is optional and not required for this release.

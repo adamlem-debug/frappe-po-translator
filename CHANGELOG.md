@@ -2,8 +2,12 @@
 
 ## 1.0.0
 
-- Prepared package metadata, build verification, and trusted PyPI publishing automation.
-- Added a permanent pytest suite, coverage checks, and cross-platform GitHub Actions CI.
+- Added permanent pytest coverage and cross-platform GitHub Actions CI.
+- Finalized package metadata and verified wheel/source-distribution builds.
+- Added a complete example PO project, glossary, and memory fixture.
+- Added deterministic local benchmarks for validation, SQLite lookup, statistics, and checking.
+- Added GitHub-first release documentation, checklist, and v1.0.0 release notes.
+- Made PyPI publishing optional and manual-only.
 
 ## 0.6.0
 

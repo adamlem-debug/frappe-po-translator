@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: po-localizer-example 1.0\n"
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: example.py:1
+msgid "Save"
+msgstr "Uložit"
+
+#: example.py:2
+msgid "Delete {item}"
+msgstr "Smazat {item}"
+
+#: example.py:3
+msgid "Open <strong>Settings</strong>"
+msgstr "Otevřít <strong>Nastavení</strong>"
+
+#: example.py:4
+msgid "Read the [documentation](https://example.com/docs)"
+msgstr "Přečtěte si [dokumentaci](https://example.com/docs)"
+
+#: example.py:5
+msgid "Configuration is stored in $HOME."
+msgstr "Konfigurace je uložena v $HOME."
+
+#: example.py:6
+msgid "Run `po-localizer check messages.po`."
+msgstr "Spusťte `po-localizer check messages.po`."
+
+#: example.py:7
+#, fuzzy
+msgid "Workspace"
+msgstr "Pracovní prostor"
+
+#: example.py:8
+msgid "One file"
+msgid_plural "Many files"
+msgstr[0] "Jeden soubor"
+msgstr[1] "Více soubory"
+msgstr[2] "Mnoho souborů"
+
+#: example.py:9
+msgid "This entry is untranslated"
+msgstr ""

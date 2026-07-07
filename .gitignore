@@ -40,3 +40,9 @@ coverage.xml
 # OS
 .DS_Store
 Thumbs.db
+
+# Test and tool caches
+.pytest_cache/
+
+# Release validation environment
+.release-venv/

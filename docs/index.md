@@ -24,3 +24,5 @@
 - [Release checklist](release-checklist.md)
 - [Publishing to PyPI](publishing.md)
 - [Contributing](../CONTRIBUTING.md)
+
+- [v1.0.0 release notes](release-notes-v1.0.0.md)
