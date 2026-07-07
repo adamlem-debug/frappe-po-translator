@@ -34,7 +34,7 @@ Rules:
 ## User Experience
 
 - [x] Rich terminal output
-- [ ] Colored logging
+- [x] Colored logging
 - [ ] Better progress bar
 - [ ] ETA estimation
 - [ ] Better cost breakdown

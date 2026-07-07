@@ -7,10 +7,27 @@ from rich.prompt import Confirm
 from rich.table import Table
 from rich.text import Text
 
+INFO_STYLE = "bold blue"
+SUCCESS_STYLE = "bold green"
+WARNING_STYLE = "bold yellow"
+ERROR_STYLE = "bold red"
+
 
 class Terminal:
     def __init__(self, console: Console | None = None):
         self.console = console or Console()
+
+    def info(self, message: str) -> None:
+        self.console.print(f"[{INFO_STYLE}]ℹ[/] {message}")
+
+    def success(self, message: str) -> None:
+        self.console.print(f"[{SUCCESS_STYLE}]✓[/] {message}")
+
+    def warning(self, message: str) -> None:
+        self.console.print(f"[{WARNING_STYLE}]![/] {message}")
+
+    def error(self, message: str) -> None:
+        self.console.print(f"[{ERROR_STYLE}]✗[/] {message}")
 
     def print_project_summary(
         self,
@@ -35,6 +52,8 @@ class Terminal:
             Panel(
                 table,
                 title="Translation plan",
+                title_align="left",
+                border_style="blue",
                 expand=False,
             )
         )
@@ -62,6 +81,8 @@ class Terminal:
             Panel(
                 table,
                 title="Cost estimate",
+                title_align="left",
+                border_style="cyan",
                 expand=False,
             )
         )
@@ -77,12 +98,12 @@ class Terminal:
         error: Exception,
         wait_seconds: int | None,
     ) -> None:
-        self.console.print(
+        self.warning(
             f"Batch failed, attempt {attempt}/{max_retries}: {error}"
         )
 
         if wait_seconds is not None:
-            self.console.print(f"Retrying in {wait_seconds}s...")
+            self.info(f"Retrying in {wait_seconds}s...")
 
     def print_file_error(
         self,
@@ -104,6 +125,8 @@ class Terminal:
             Panel(
                 body,
                 title=title,
+                title_align="left",
+                border_style="red",
                 expand=False,
             )
         )
@@ -126,6 +149,8 @@ class Terminal:
             Panel(
                 body,
                 title="Validation failed",
+                title_align="left",
+                border_style="yellow",
                 expand=False,
             )
         )
@@ -135,12 +160,14 @@ class Terminal:
             Panel(
                 f"{error}\n\nSaving progress before exit...",
                 title="API error",
+                title_align="left",
+                border_style="red",
                 expand=False,
             )
         )
 
     def print_cancelled(self) -> None:
-        self.console.print("Cancelled.")
+        self.warning("Translation cancelled.")
 
     def print_result(
         self,
@@ -161,6 +188,8 @@ class Terminal:
             Panel(
                 table,
                 title="Translation complete",
+                title_align="left",
+                border_style="green",
                 expand=False,
             )
         )
@@ -174,6 +203,8 @@ class Terminal:
                 Panel(
                     "No validation failures.",
                     title="Validation summary",
+                    title_align="left",
+                    border_style="green",
                     expand=False,
                 )
             )
@@ -193,6 +224,8 @@ class Terminal:
             Panel(
                 table,
                 title="Validation summary",
+                title_align="left",
+                border_style="yellow",
                 expand=False,
             )
         )

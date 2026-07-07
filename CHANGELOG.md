@@ -3,6 +3,7 @@
 ## 0.1.8
 
 - Added structured terminal output using Rich panels and tables.
+- Added semantic colored terminal messages and status panels.
 
 ## 0.1.7
 
