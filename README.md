@@ -85,3 +85,14 @@ Generated translations are never silently repaired. Each accepted translation mu
 ## License
 
 See [LICENSE](LICENSE).
+
+## Tests
+
+Install test dependencies and run the suite:
+
+```bash
+python -m pip install -e .[test]
+python -m pytest --cov=po_localizer
+```
+
+CI runs the suite on Linux and Windows with supported Python versions.

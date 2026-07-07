@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- Added a permanent pytest suite, coverage checks, and cross-platform GitHub Actions CI.
+
 ## 0.6.0
 
 - Completed the user, CLI, API, developer, architecture, examples, and troubleshooting documentation.

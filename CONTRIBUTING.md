@@ -86,3 +86,14 @@ Include:
 - relevant output or traceback
 - minimal PO example when possible
 - whether the issue reproduces with `--verbose`
+
+
+## Running tests
+
+Before submitting a change:
+
+```bash
+python -m pip install -e .[test]
+python -m compileall po_localizer
+python -m pytest --cov=po_localizer
+```

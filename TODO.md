@@ -81,8 +81,8 @@ Rules:
 
 ## Public release
 
-- [ ] Unit tests
-- [ ] GitHub Actions
+- [x] Unit tests
+- [x] GitHub Actions
 - [ ] Normalize package version and metadata
 - [ ] PyPI release
 - [ ] GitHub release
