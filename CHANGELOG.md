@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Added a `stats` command for PO translation and content statistics.
+
 ## 0.2.0
 
 - Replaced JSON translation memory storage with a SQLite backend.

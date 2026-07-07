@@ -44,7 +44,7 @@ Rules:
 
 ---
 
-# 🚀 Current milestone (v0.2.0)
+# Completed milestone (v0.2.0)
 
 ## Translation Memory
 
@@ -56,11 +56,11 @@ Rules:
 
 ---
 
-# v0.2.1
+# 🚀 Current milestone (v0.2.1)
 
 ## Commands
 
-- [ ] stats
+- [x] stats
 - [ ] check
 - [ ] review
 - [ ] glossary
@@ -151,4 +151,4 @@ Rules:
 
 The next issue is:
 
-➡ SQLite backend
+➡ check command

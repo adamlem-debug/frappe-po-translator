@@ -60,4 +60,16 @@ Export translation memory:
 po-localizer memory export translations.json
 ```
 
+## PO file statistics
+
+Show translation statistics for a PO file:
+
+```bash
+po-localizer stats path/to/file.po
+```
+
+The report includes completion, fuzzy and obsolete entries, plural
+entries, comments, and protected content such as placeholders, HTML,
+Markdown, URLs, and variables.
+
 ## Currently under active development.

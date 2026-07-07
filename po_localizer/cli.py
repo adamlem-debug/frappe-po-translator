@@ -3,6 +3,7 @@ import argparse
 from po_localizer.engine import LocalizationEngine
 from po_localizer.glossary import load_glossary
 from po_localizer.memory import TranslationMemory
+from po_localizer.stats import POStatisticsAnalyzer
 from po_localizer.terminal import OutputMode, Terminal
 
 
@@ -46,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--glossary",
         default="glossaries/frappe_cs.json",
     )
+
+    stats_parser = subparsers.add_parser(
+        "stats",
+        help="Show statistics for a PO file.",
+    )
+    stats_parser.add_argument("input")
 
     memory_parser = subparsers.add_parser(
         "memory",
@@ -122,9 +129,25 @@ def main() -> None:
         )
         return
 
+    terminal = Terminal()
+
+    if args.command == "stats":
+        try:
+            statistics = POStatisticsAnalyzer().analyze(
+                args.input
+            )
+            terminal.print_po_statistics(statistics)
+        except (OSError, ValueError) as error:
+            terminal.print_command_error(
+                title="Could not analyze PO file",
+                message=str(error),
+            )
+            raise SystemExit(1) from error
+
+        return
+
     if args.command == "memory":
         memory = TranslationMemory()
-        terminal = Terminal()
 
         try:
             if args.memory_command == "search":

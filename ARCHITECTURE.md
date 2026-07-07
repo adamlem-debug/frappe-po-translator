@@ -36,9 +36,18 @@ po_localizer/
 ├── memory.py
 ├── models.py
 ├── prompts.py
+├── stats.py             # Read-only PO file analysis
 ├── terminal.py          # Terminal presentation and user prompts
 └── validators/
 ```
+
+## PO Statistics
+
+`stats.py` performs read-only analysis of PO files.
+
+The analyzer calculates translation completion and structural metadata
+without modifying the source file. The CLI delegates analysis to
+`POStatisticsAnalyzer`, while `Terminal` renders the report.
 
 ## Terminal Output
 

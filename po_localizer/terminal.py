@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from po_localizer.memory import ImportResult, MemoryEntry
+    from po_localizer.stats import POStatistics
 
 from rich.console import Console
 from rich.panel import Panel
@@ -328,6 +329,116 @@ class Terminal:
             )
         )
 
+
+
+    def print_po_statistics(
+        self,
+        statistics: "POStatistics",
+    ) -> None:
+        overview = Table(
+            show_header=False,
+            box=None,
+            padding=(0, 1),
+        )
+        overview.add_column("Field", style="bold")
+        overview.add_column("Value", justify="right")
+
+        overview.add_row("File", str(statistics.path))
+        overview.add_row(
+            "Total entries",
+            f"{statistics.total_entries:,}",
+        )
+        overview.add_row(
+            "Active entries",
+            f"{statistics.active_entries:,}",
+        )
+        overview.add_row(
+            "Translated",
+            f"{statistics.translated_entries:,}",
+        )
+        overview.add_row(
+            "Untranslated",
+            f"{statistics.untranslated_entries:,}",
+        )
+        overview.add_row(
+            "Completion",
+            f"{statistics.completion_percentage:.1f}%",
+        )
+        overview.add_row(
+            "Fuzzy",
+            f"{statistics.fuzzy_entries:,}",
+        )
+        overview.add_row(
+            "Obsolete",
+            f"{statistics.obsolete_entries:,}",
+        )
+        overview.add_row(
+            "Plural",
+            f"{statistics.plural_entries:,}",
+        )
+        overview.add_row(
+            "With comments",
+            f"{statistics.commented_entries:,}",
+        )
+
+        protected = Table(
+            show_header=True,
+            header_style="bold cyan",
+        )
+        protected.add_column("Protected content")
+        protected.add_column("Entries", justify="right")
+
+        protected.add_row(
+            "Placeholders",
+            f"{statistics.placeholder_entries:,}",
+        )
+        protected.add_row(
+            "HTML",
+            f"{statistics.html_entries:,}",
+        )
+        protected.add_row(
+            "Markdown",
+            f"{statistics.markdown_entries:,}",
+        )
+        protected.add_row(
+            "URLs",
+            f"{statistics.url_entries:,}",
+        )
+        protected.add_row(
+            "Variables",
+            f"{statistics.variable_entries:,}",
+        )
+
+        content = Table.grid(padding=(0, 0))
+        content.add_row(overview)
+        content.add_row("")
+        content.add_row(protected)
+
+        self.console.print(
+            Panel(
+                content,
+                title="PO statistics",
+                title_align="left",
+                border_style="cyan",
+                expand=False,
+            )
+        )
+
+    def print_command_error(
+        self,
+        *,
+        title: str,
+        message: str,
+    ) -> None:
+        self.console.print(
+            Panel(
+                message,
+                title=title,
+                title_align="left",
+                border_style="red",
+                expand=False,
+            )
+        )
 
     def print_memory_search_results(
         self,
