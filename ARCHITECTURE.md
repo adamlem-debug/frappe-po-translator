@@ -28,15 +28,23 @@ Output .po file
 
 ```text
 po_localizer/
-├── cli.py              # Command-line interface
-├── config.py           # Environment/config loading
-├── engine.py           # Main translation workflow
-├── memory.py           # Translation memory
-├── glossary.py         # Glossary loading
-├── cost.py             # Token/cost estimation
-├── models.py           # Pydantic structured output models
-└── validators/         # Validation pipeline
+├── cli.py
+├── config.py
+├── cost.py
+├── engine.py
+├── glossary.py
+├── memory.py
+├── models.py
+├── prompts.py
+├── terminal.py          # Terminal presentation and user prompts
+└── validators/
 ```
+
+## Terminal Output
+
+Terminal presentation is isolated in `terminal.py`.
+
+The localization engine delegates user-facing output to `Terminal` rather than formatting CLI output directly. This keeps translation logic separate from presentation and supports future quiet, verbose, color, and progress modes.
 
 ## Translation Flow
 

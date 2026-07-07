@@ -33,7 +33,7 @@ Rules:
 
 ## User Experience
 
-- [ ] Rich terminal output
+- [x] Rich terminal output
 - [ ] Colored logging
 - [ ] Better progress bar
 - [ ] ETA estimation
@@ -151,4 +151,4 @@ Rules:
 
 The next issue is:
 
-➡ Rich terminal output
+➡ Colored logging

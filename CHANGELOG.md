@@ -1,6 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+- Added structured terminal output using Rich panels and tables.
+
 ## 0.1.7
+
 - Added Markdown validation for inline code, fenced code blocks, links, images, and autolinks.
 - Added URL validation to ensure translated strings preserve source URLs.
 - Added validation for shell-style variables such as `$NAME` and `${NAME}`.

@@ -12,16 +12,24 @@ from po_localizer.config import OPENAI_API_KEY, OPENAI_MODEL
 from po_localizer.validators import ValidationPipeline
 from po_localizer.models import TranslationBatch
 from po_localizer.cost import estimate_cost
+from po_localizer.terminal import Terminal
 
 
 
 class LocalizationEngine:
-    def __init__(self, glossary: dict, memory, batch_size: int = 50):
+    def __init__(
+        self,
+        glossary: dict,
+        memory,
+        batch_size: int = 50,
+        terminal: Terminal | None = None,
+    ):
         self.glossary = glossary
         self.memory = memory
         self.batch_size = batch_size
         self.client = OpenAI(api_key=OPENAI_API_KEY)
         self.validator = ValidationPipeline()
+        self.terminal = terminal or Terminal()
 
     def translate_batch(self, batch, max_retries: int = 3):
         items = [{"id": i, "text": e.msgid} for i, e in enumerate(batch)]
@@ -66,59 +74,50 @@ Strings:
             except Exception as error:
                 last_error = error
                 wait_seconds = 2 ** attempt
-                print(f"Batch failed, attempt {attempt}/{max_retries}: {error}")
+
+                self.terminal.print_retry(
+                    attempt=attempt,
+                    max_retries=max_retries,
+                    error=error,
+                    wait_seconds=(
+                        wait_seconds
+                        if attempt < max_retries
+                        else None
+                    ),
+                )
 
                 if attempt < max_retries:
-                    print(f"Retrying in {wait_seconds}s...")
                     time.sleep(wait_seconds)
 
         raise last_error
-    
-    def _print_validation_summary(
-        self,
-        failures: Counter[str],
-    ) -> None:
-        print("\nValidation summary")
-        print("------------------")
-
-        if not failures:
-            print("No validation failures.")
-            return
-
-        print(f"Total failures: {sum(failures.values())}")
-
-        for validator_name, count in failures.items():
-            print(f"{validator_name}: {count}")
 
     def translate_file(self, input_path: str, output_path: str | None = None, limit: int | None = None):
         input_path = Path(input_path)
         output_path = Path(output_path) if output_path else input_path.with_name(input_path.stem + "_translated.po")
 
         if not input_path.exists():
-            print("\nError: Could not open PO file")
-            print(f"File: {input_path}")
-            print("Reason: File does not exist.")
-            print("\nTip:")
-            print("po-localizer translate path/to/translations.po")
+            self.terminal.print_file_error(
+                title="Could not open PO file",
+                path=input_path,
+                reason="File does not exist.",
+                tip="po-localizer translate path/to/translations.po",
+            )
             return
 
         try:
             po = polib.pofile(str(input_path))
         except Exception as error:
-            print("\nError: Could not parse PO file")
-            print(f"File: {input_path}")
-            print(f"Reason: {error}")
-            print("\nTip:")
-            print("Make sure the file is a valid GNU gettext .po file.")
+            self.terminal.print_file_error(
+                title="Could not parse PO file",
+                path=input_path,
+                reason=str(error),
+                tip="Make sure the file is a valid GNU gettext .po file.",
+            )
             return
         untranslated = [e for e in po if e.msgid and not e.msgstr and not e.obsolete]
 
         if limit:
             untranslated = untranslated[:limit]
-
-        print(f"Found {len(untranslated)} untranslated strings.")
-        print(f"Model: {OPENAI_MODEL}")
-        print(f"Output: {output_path}")
 
         translated = 0
         skipped = 0
@@ -133,8 +132,13 @@ Strings:
             else:
                 api_needed.append(entry)
 
-        print(f"Loaded from memory: {translated}")
-        print(f"Need API translation: {len(api_needed)}")
+        self.terminal.print_project_summary(
+            untranslated=len(untranslated),
+            model=OPENAI_MODEL,
+            output_path=output_path,
+            loaded_from_memory=translated,
+            api_needed=len(api_needed),
+        )
 
         if api_needed:
             estimate = estimate_cost(
@@ -143,17 +147,16 @@ Strings:
                 batch_size=self.batch_size,
             )
 
-            print("\nCost estimate")
-            print("-------------")
-            print(f"Strings: {estimate.strings}")
-            print(f"Batches: {estimate.batches}")
-            print(f"Estimated input tokens: {estimate.estimated_input_tokens:,}")
-            print(f"Estimated output tokens: {estimate.estimated_output_tokens:,}")
-            print(f"Estimated cost: ${estimate.estimated_cost_usd:.4f}")
+            self.terminal.print_cost_estimate(
+                strings=estimate.strings,
+                batches=estimate.batches,
+                input_tokens=estimate.estimated_input_tokens,
+                output_tokens=estimate.estimated_output_tokens,
+                cost_usd=estimate.estimated_cost_usd,
+            )
 
-            confirm = input("\nProceed? [y/N]: ").strip().lower()
-            if confirm not in ("y", "yes"):
-                print("Cancelled.")
+            if not self.terminal.confirm_translation():
+                self.terminal.print_cancelled()
                 return
 
         for start in tqdm(range(0, len(api_needed), self.batch_size), desc="Translating"):
@@ -161,9 +164,8 @@ Strings:
 
             try:
                 result = self.translate_batch(batch)
-            except Exception as e:
-                print("\nAPI error:", e)
-                print("Saving progress before exit...")
+            except Exception as error:
+                self.terminal.print_api_error(error)
                 po.save(str(output_path))
                 self.memory.save()
                 sys.exit(1)
@@ -177,10 +179,11 @@ Strings:
 
                 validation = self.validator.validate(entry.msgid, translated_text)
                 if not validation.ok:
-                    print("\nValidation failed:")
-                    print(validation.message)
-                    print("EN:", entry.msgid)
-                    print("CZ:", translated_text)
+                    self.terminal.print_validation_failure(
+                        message=validation.message,
+                        source=entry.msgid,
+                        target=translated_text,
+                    )
 
                     validator_name = validation.validator or "unknown"
                     validation_failures[validator_name] += 1
@@ -199,9 +202,9 @@ Strings:
         po.save(str(output_path))
         self.memory.save()
 
-        print("\nDone.")
-        print(f"Translated: {translated}")
-        print(f"Skipped: {skipped}")
-        print(f"Saved: {output_path}")
-
-        self._print_validation_summary(validation_failures)
+        self.terminal.print_result(
+            translated=translated,
+            skipped=skipped,
+            output_path=output_path,
+        )
+        self.terminal.print_validation_summary(validation_failures)

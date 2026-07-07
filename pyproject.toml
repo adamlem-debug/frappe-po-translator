@@ -7,7 +7,8 @@ dependencies = [
     "polib",
     "openai",
     "python-dotenv",
-    "tqdm"
+    "tqdm",
+    "rich"
 ]
 
 [project.scripts]
