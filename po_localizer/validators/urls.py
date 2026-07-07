@@ -1,7 +1,10 @@
 import re
-from collections import Counter
 
-from po_localizer.validators.base import ValidationResult, Validator
+from po_localizer.validators.base import (
+    ValidationResult,
+    Validator,
+    build_mismatch_result,
+)
 
 
 URL_RE = re.compile(
@@ -30,19 +33,11 @@ class URLValidator(Validator):
         ]
 
     def validate(self, source: str, target: str) -> ValidationResult:
-        source_urls = self.urls(source)
-        target_urls = self.urls(target)
-
-        if Counter(source_urls) != Counter(target_urls):
-            return ValidationResult(
-                ok=False,
-                message=(
-                    "URL mismatch: "
-                    f"source={source_urls}, target={target_urls}"
-                ),
-            )
-
-        return ValidationResult(ok=True)
+        return build_mismatch_result(
+            "URL",
+            self.urls(source),
+            self.urls(target),
+        )
 
     def _normalize_url(self, url: str) -> str:
         return url.rstrip(TRAILING_PUNCTUATION)

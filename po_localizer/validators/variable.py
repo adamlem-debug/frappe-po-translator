@@ -1,7 +1,10 @@
 import re
-from collections import Counter
 
-from po_localizer.validators.base import ValidationResult, Validator
+from po_localizer.validators.base import (
+    ValidationResult,
+    Validator,
+    build_mismatch_result,
+)
 
 
 VARIABLE_RE = re.compile(
@@ -27,16 +30,8 @@ class VariableValidator(Validator):
         return VARIABLE_RE.findall(text or "")
 
     def validate(self, source: str, target: str) -> ValidationResult:
-        source_variables = self.variables(source)
-        target_variables = self.variables(target)
-
-        if Counter(source_variables) != Counter(target_variables):
-            return ValidationResult(
-                ok=False,
-                message=(
-                    "Variable mismatch: "
-                    f"source={source_variables}, target={target_variables}"
-                ),
-            )
-
-        return ValidationResult(ok=True)
+        return build_mismatch_result(
+            "Variable",
+            self.variables(source),
+            self.variables(target),
+        )

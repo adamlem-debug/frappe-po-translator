@@ -24,7 +24,7 @@ Rules:
 - [x] Markdown validator
 - [x] URL validator
 - [x] Variable validator
-- [ ] Better validation error messages
+- [x] Better validation error messages
 - [ ] Validation summary at end of translation
 
 ---
@@ -151,4 +151,4 @@ Rules:
 
 The next issue is:
 
-➡ Markdown Validator
+➡ Validation summary at end of translation

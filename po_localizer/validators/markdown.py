@@ -1,8 +1,11 @@
 import re
-from collections import Counter
 from dataclasses import dataclass
 
-from po_localizer.validators.base import ValidationResult, Validator
+from po_localizer.validators.base import (
+    ValidationResult,
+    Validator,
+    build_mismatch_result,
+)
 
 
 FENCED_CODE_RE = re.compile(
@@ -125,19 +128,12 @@ class MarkdownValidator(Validator):
         source: str,
         target: str,
     ) -> ValidationResult:
-        source_blocks = self._fenced_code_blocks(source)
-        target_blocks = self._fenced_code_blocks(target)
-
-        if Counter(source_blocks) != Counter(target_blocks):
-            return ValidationResult(
-                ok=False,
-                message=(
-                    "Fenced code block mismatch: "
-                    f"source={source_blocks}, target={target_blocks}"
-                ),
-            )
-
-        return ValidationResult(ok=True)
+        return build_mismatch_result(
+            "Fenced code block",
+            self._fenced_code_blocks(source),
+            self._fenced_code_blocks(target),
+            display=self._display_code_block,
+        )
 
     def _validate_inline_code(
         self,
@@ -147,76 +143,48 @@ class MarkdownValidator(Validator):
         source_without_blocks = self._remove_fenced_code_blocks(source)
         target_without_blocks = self._remove_fenced_code_blocks(target)
 
-        source_code = self._inline_code(source_without_blocks)
-        target_code = self._inline_code(target_without_blocks)
-
-        if Counter(source_code) != Counter(target_code):
-            return ValidationResult(
-                ok=False,
-                message=(
-                    "Inline code mismatch: "
-                    f"source={source_code}, target={target_code}"
-                ),
-            )
-
-        return ValidationResult(ok=True)
+        return build_mismatch_result(
+            "Inline code",
+            self._inline_code(source_without_blocks),
+            self._inline_code(target_without_blocks),
+            display=lambda code: f"`{code}`",
+        )
 
     def _validate_images(
         self,
         source: str,
         target: str,
     ) -> ValidationResult:
-        source_targets = self._image_targets(source)
-        target_targets = self._image_targets(target)
-
-        if Counter(source_targets) != Counter(target_targets):
-            return ValidationResult(
-                ok=False,
-                message=(
-                    "Markdown image mismatch: "
-                    f"source={source_targets}, target={target_targets}"
-                ),
-            )
-
-        return ValidationResult(ok=True)
+        return build_mismatch_result(
+            "Markdown image",
+            self._image_targets(source),
+            self._image_targets(target),
+            display=self._display_link_target,
+        )
 
     def _validate_links(
         self,
         source: str,
         target: str,
     ) -> ValidationResult:
-        source_targets = self._link_targets(source)
-        target_targets = self._link_targets(target)
-
-        if Counter(source_targets) != Counter(target_targets):
-            return ValidationResult(
-                ok=False,
-                message=(
-                    "Markdown link mismatch: "
-                    f"source={source_targets}, target={target_targets}"
-                ),
-            )
-
-        return ValidationResult(ok=True)
+        return build_mismatch_result(
+            "Markdown link",
+            self._link_targets(source),
+            self._link_targets(target),
+            display=self._display_link_target,
+        )
 
     def _validate_autolinks(
         self,
         source: str,
         target: str,
     ) -> ValidationResult:
-        source_targets = self._autolinks(source)
-        target_targets = self._autolinks(target)
-
-        if Counter(source_targets) != Counter(target_targets):
-            return ValidationResult(
-                ok=False,
-                message=(
-                    "Markdown autolink mismatch: "
-                    f"source={source_targets}, target={target_targets}"
-                ),
-            )
-
-        return ValidationResult(ok=True)
+        return build_mismatch_result(
+            "Markdown autolink",
+            self._autolinks(source),
+            self._autolinks(target),
+            display=lambda destination: f"<{destination}>",
+        )
 
     def _fenced_code_blocks(self, text: str) -> list[CodeBlock]:
         blocks = []
@@ -281,3 +249,18 @@ class MarkdownValidator(Validator):
             return destination[1:-1]
 
         return destination
+    
+    def _display_code_block(self, block: CodeBlock) -> str:
+        fence = block.fence_character * block.fence_length
+        preview = block.content.replace("\n", "\\n")
+
+        if len(preview) > 60:
+            preview = f"{preview[:57]}..."
+
+        return f"{fence}{preview}{fence}"
+
+    def _display_link_target(self, target: LinkTarget) -> str:
+        if target.title:
+            return f"{target.destination} {target.title}"
+
+        return target.destination
