@@ -28,6 +28,15 @@ class ImportResult:
     invalid: int
 
 
+@dataclass(frozen=True)
+class MemoryStatistics:
+    path: Path
+    entries: int
+    database_size_bytes: int
+    oldest_created_at: str | None
+    newest_updated_at: str | None
+
+
 class TranslationMemory:
     def __init__(
         self,
@@ -350,6 +359,54 @@ class TranslationMemory:
             file.write("\n")
 
         return len(data)
+
+    def statistics(self) -> MemoryStatistics:
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                """
+                SELECT
+                    COUNT(*) AS entries,
+                    MIN(created_at) AS oldest_created_at,
+                    MAX(updated_at) AS newest_updated_at
+                FROM translations
+                """
+            ).fetchone()
+
+        return MemoryStatistics(
+            path=self.path,
+            entries=int(row["entries"]),
+            database_size_bytes=(
+                self.path.stat().st_size
+                if self.path.exists()
+                else 0
+            ),
+            oldest_created_at=(
+                str(row["oldest_created_at"])
+                if row["oldest_created_at"] is not None
+                else None
+            ),
+            newest_updated_at=(
+                str(row["newest_updated_at"])
+                if row["newest_updated_at"] is not None
+                else None
+            ),
+        )
+
+    def clear(self) -> int:
+        with closing(self._connect()) as connection:
+            try:
+                connection.execute("BEGIN")
+                row = connection.execute(
+                    "SELECT COUNT(*) AS entries FROM translations"
+                ).fetchone()
+                deleted = int(row["entries"])
+                connection.execute("DELETE FROM translations")
+                connection.commit()
+            except sqlite3.Error:
+                connection.rollback()
+                raise
+
+        return deleted
 
     def save(self) -> None:
         """

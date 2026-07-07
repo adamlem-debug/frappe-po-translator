@@ -163,6 +163,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     export_parser.add_argument("path")
 
+    memory_subparsers.add_parser(
+        "stats",
+        help="Show translation-memory statistics.",
+    )
+
+    clear_parser = memory_subparsers.add_parser(
+        "clear",
+        help="Delete all translation-memory entries.",
+    )
+    clear_parser.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help="Skip the confirmation prompt.",
+    )
+
     return parser
 
 
@@ -341,6 +357,24 @@ def main() -> None:
                     path=args.path,
                     exported=exported,
                 )
+                return
+
+            if args.memory_command == "stats":
+                terminal.print_memory_statistics(
+                    memory.statistics()
+                )
+                return
+
+            if args.memory_command == "clear":
+                if (
+                    not args.yes
+                    and not terminal.confirm_memory_clear()
+                ):
+                    terminal.print_cancelled()
+                    return
+
+                deleted = memory.clear()
+                terminal.print_memory_clear_result(deleted)
                 return
         except (OSError, ValueError) as error:
             terminal.print_memory_error(str(error))

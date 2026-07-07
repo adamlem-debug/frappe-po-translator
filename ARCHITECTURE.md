@@ -129,13 +129,15 @@ Translation-memory management is exposed through dedicated CLI commands:
 memory search
 memory import
 memory export
+memory stats
+memory clear
 ```
 
-Search, import, and export logic remains inside TranslationMemory.
+Search, import, export, statistics, and clear logic remains inside TranslationMemory.
 The CLI only coordinates commands, while Terminal renders results.
 
 JSON imports preserve existing SQLite values by default. Replacement
-requires the explicit --overwrite option.
+requires the explicit --overwrite option. Clearing the memory requires an interactive confirmation unless `--yes` is supplied. The migration metadata is preserved when translations are cleared, preventing legacy JSON data from being re-imported automatically.
 
 ## Design Principles
 

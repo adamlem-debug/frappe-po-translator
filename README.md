@@ -60,6 +60,21 @@ Export translation memory:
 po-localizer memory export translations.json
 ```
 
+Show translation-memory statistics:
+```bash
+po-localizer memory stats
+```
+
+Delete all translation-memory entries:
+```bash
+po-localizer memory clear
+```
+
+Skip the clear confirmation explicitly:
+```bash
+po-localizer memory clear --yes
+```
+
 ## PO file statistics
 
 Show translation statistics for a PO file:

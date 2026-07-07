@@ -7,7 +7,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from po_localizer.check import POCheckResult
     from po_localizer.glossary import GlossaryImportResult
-    from po_localizer.memory import ImportResult, MemoryEntry
+    from po_localizer.memory import (
+        ImportResult,
+        MemoryEntry,
+        MemoryStatistics,
+    )
     from po_localizer.review import ReviewResult
     from po_localizer.stats import POStatistics
 
@@ -712,6 +716,63 @@ class Terminal:
                 expand=False,
             )
         )
+
+    def confirm_memory_clear(self) -> bool:
+        return Confirm.ask(
+            "Delete all translation-memory entries?",
+            default=False,
+            console=self.console,
+        )
+
+    def print_memory_statistics(
+        self,
+        statistics: "MemoryStatistics",
+    ) -> None:
+        table = Table(show_header=False, box=None, padding=(0, 1))
+        table.add_column("Field", style="bold")
+        table.add_column("Value", justify="right")
+
+        table.add_row("Database", str(statistics.path))
+        table.add_row("Entries", f"{statistics.entries:,}")
+        table.add_row(
+            "Database size",
+            self._format_bytes(statistics.database_size_bytes),
+        )
+        table.add_row(
+            "Oldest entry",
+            statistics.oldest_created_at or "—",
+        )
+        table.add_row(
+            "Newest update",
+            statistics.newest_updated_at or "—",
+        )
+
+        self.console.print(
+            Panel(
+                table,
+                title="Translation memory statistics",
+                title_align="left",
+                border_style="cyan",
+                expand=False,
+            )
+        )
+
+    def print_memory_clear_result(self, deleted: int) -> None:
+        self.success(
+            f"Deleted {deleted} translation-memory entries."
+        )
+
+    def _format_bytes(self, size: int) -> str:
+        value = float(size)
+
+        for unit in ("B", "KB", "MB", "GB"):
+            if value < 1024 or unit == "GB":
+                if unit == "B":
+                    return f"{int(value)} {unit}"
+                return f"{value:.1f} {unit}"
+            value /= 1024
+
+        return f"{size} B"
 
     def print_memory_search_results(
         self,

@@ -4,7 +4,7 @@
 
 - Added glossary list, search, set, remove, import, and export commands.
 - Added an interactive review command with validation for edited translations.
-
+- Added translation-memory statistics and guarded clear commands.
 - Added a `stats` command for PO translation and content statistics.
 
 ## 0.2.0

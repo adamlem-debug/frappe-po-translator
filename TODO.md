@@ -56,15 +56,15 @@ Rules:
 
 ---
 
-# 🚀 Current milestone (v0.2.1)
+# Completed milestone (v0.2.1)
 
 ## Commands
 
 - [x] stats
-- [ ] check
+- [x] check
 - [x] review
 - [x] glossary
-- [ ] memory
+- [x] memory
 
 ---
 
@@ -151,4 +151,4 @@ Rules:
 
 The next issue is:
 
-➡ check command
+➡ Interactive review mode
