@@ -2,6 +2,7 @@
 
 ## 0.1.7
 - Added Markdown validation for inline code, fenced code blocks, links, images, and autolinks.
+- Added URL validation to ensure translated strings preserve source URLs.
 
 ## 0.1.5
 
