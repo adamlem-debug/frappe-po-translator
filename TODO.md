@@ -37,7 +37,7 @@ Rules:
 - [x] Colored logging
 - [x] Better progress bar
 - [x] ETA estimation
-- [ ] Better cost breakdown
+- [x] Better cost breakdown
 - [ ] `--yes` switch (skip confirmation)
 - [ ] Quiet mode
 - [ ] Verbose mode

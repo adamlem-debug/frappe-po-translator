@@ -6,6 +6,7 @@
 - Added semantic colored terminal messages and status panels.
 - Replaced the tqdm progress indicator with a Rich batch progress bar.
 - Added elapsed-time and remaining-time estimates to translation progress.
+- Expanded cost estimates with separate input, output, rate, and per-batch breakdowns.
 
 ## 0.1.7
 

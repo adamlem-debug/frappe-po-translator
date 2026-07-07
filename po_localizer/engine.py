@@ -147,11 +147,23 @@ Strings:
             )
 
             self.terminal.print_cost_estimate(
+                model=OPENAI_MODEL,
                 strings=estimate.strings,
                 batches=estimate.batches,
                 input_tokens=estimate.estimated_input_tokens,
                 output_tokens=estimate.estimated_output_tokens,
-                cost_usd=estimate.estimated_cost_usd,
+                input_price_per_million=(
+                    estimate.input_price_per_million
+                ),
+                output_price_per_million=(
+                    estimate.output_price_per_million
+                ),
+                input_cost_usd=estimate.estimated_input_cost_usd,
+                output_cost_usd=estimate.estimated_output_cost_usd,
+                total_cost_usd=estimate.estimated_cost_usd,
+                cost_per_batch_usd=(
+                    estimate.estimated_cost_per_batch_usd
+                ),
             )
 
             if not self.terminal.confirm_translation():

@@ -72,25 +72,68 @@ class Terminal:
     def print_cost_estimate(
         self,
         *,
+        model: str,
         strings: int,
         batches: int,
         input_tokens: int,
         output_tokens: int,
-        cost_usd: float,
+        input_price_per_million: float,
+        output_price_per_million: float,
+        input_cost_usd: float,
+        output_cost_usd: float,
+        total_cost_usd: float,
+        cost_per_batch_usd: float,
     ) -> None:
-        table = Table(show_header=False, box=None, padding=(0, 1))
-        table.add_column("Field", style="bold")
-        table.add_column("Value", justify="right")
+        table = Table(
+            show_header=True,
+            header_style="bold cyan",
+        )
+        table.add_column("Category")
+        table.add_column("Tokens", justify="right")
+        table.add_column("Rate / 1M", justify="right")
+        table.add_column("Estimated cost", justify="right")
 
-        table.add_row("Strings", f"{strings:,}")
-        table.add_row("Batches", f"{batches:,}")
-        table.add_row("Estimated input tokens", f"{input_tokens:,}")
-        table.add_row("Estimated output tokens", f"{output_tokens:,}")
-        table.add_row("Estimated cost", f"${cost_usd:.4f}")
+        table.add_row(
+            "Input",
+            f"{input_tokens:,}",
+            f"${input_price_per_million:.2f}",
+            f"${input_cost_usd:.4f}",
+        )
+        table.add_row(
+            "Output",
+            f"{output_tokens:,}",
+            f"${output_price_per_million:.2f}",
+            f"${output_cost_usd:.4f}",
+        )
+
+        summary = Table(
+            show_header=False,
+            box=None,
+            padding=(0, 1),
+        )
+        summary.add_column("Field", style="bold")
+        summary.add_column("Value", justify="right")
+
+        summary.add_row("Model", model)
+        summary.add_row("Strings", f"{strings:,}")
+        summary.add_row("Batches", f"{batches:,}")
+        summary.add_row(
+            "Average per batch",
+            f"${cost_per_batch_usd:.4f}",
+        )
+        summary.add_row(
+            "Estimated total",
+            f"[bold]${total_cost_usd:.4f}[/]",
+        )
+
+        content = Table.grid(padding=(0, 0))
+        content.add_row(table)
+        content.add_row("")
+        content.add_row(summary)
 
         self.console.print(
             Panel(
-                table,
+                content,
                 title="Cost estimate",
                 title_align="left",
                 border_style="cyan",
