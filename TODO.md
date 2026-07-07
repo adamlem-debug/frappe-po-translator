@@ -1,23 +1,17 @@
 # po-localizer Backlog
 
-This file tracks the development roadmap.
-
 Rules:
 
 - One feature = one commit
 - One commit = one CHANGELOG entry
-- Finish current milestone before starting the next
-- Architecture changes require updating ARCHITECTURE.md
+- Finish the current milestone before the next
+- Architecture changes require updating `ARCHITECTURE.md`
 
 ---
 
-## Recently completed
-
-- Renamed translator.py → engine.py
-
 # Completed milestone (v0.1.7)
 
-## Validation Pipeline
+## Validation pipeline
 
 - [x] Placeholder validator
 - [x] HTML validator
@@ -25,20 +19,20 @@ Rules:
 - [x] URL validator
 - [x] Variable validator
 - [x] Better validation error messages
-- [x] Validation summary at end of translation
+- [x] Validation summary
 
 ---
 
 # Completed milestone (v0.1.8)
 
-## User Experience
+## User experience
 
 - [x] Rich terminal output
 - [x] Colored logging
 - [x] Better progress bar
 - [x] ETA estimation
 - [x] Better cost breakdown
-- [x] `--yes` switch (skip confirmation)
+- [x] `--yes`
 - [x] Quiet mode
 - [x] Verbose mode
 
@@ -46,13 +40,13 @@ Rules:
 
 # Completed milestone (v0.2.0)
 
-## Translation Memory
+## Translation memory
 
 - [x] SQLite backend
 - [x] Automatic migration from JSON
-- [x] Search translation memory
-- [x] Import translation memory
-- [x] Export translation memory
+- [x] Search
+- [x] Import
+- [x] Export
 
 ---
 
@@ -68,31 +62,51 @@ Rules:
 
 ---
 
-# v0.3.0
+# 🚀 Current milestone (v0.6.0)
 
-## Review Workflow
+## Documentation
 
-- [ ] Interactive review mode
+- [x] User guide
+- [x] CLI and API documentation
+- [x] Developer guide
+- [x] Contributing guide
+- [x] Architecture diagrams
+- [x] Examples
+- [x] Troubleshooting
+- [x] Validation, memory, and glossary documentation
+
+---
+
+# Next milestone (v1.0.0)
+
+## Public release
+
+- [ ] Unit tests
+- [ ] GitHub Actions
+- [ ] Normalize package version and metadata
+- [ ] PyPI release
+- [ ] GitHub release
+- [ ] Example project / fixtures
+- [ ] Performance benchmarks
+
+---
+
+# Future Ideas
+
+## Review and quality workflow
+
 - [ ] AI proofreader
 - [ ] Consistency checker
 - [ ] Confidence score
 - [ ] Suggested improvements
 
----
-
-# v0.4.0
-
 ## Providers
 
-- [ ] OpenAI provider abstraction
-- [ ] Anthropic provider
-- [ ] Gemini provider
-- [ ] Ollama provider
-- [ ] DeepSeek provider
-
----
-
-# v0.5.0
+- [ ] Provider abstraction
+- [ ] Anthropic
+- [ ] Gemini
+- [ ] Ollama
+- [ ] DeepSeek
 
 ## Plugins
 
@@ -101,37 +115,7 @@ Rules:
 - [ ] Custom providers
 - [ ] Custom prompts
 
----
-
-# v0.6.0
-
-## Documentation
-
-- [ ] User guide
-- [ ] API documentation
-- [ ] Developer guide
-- [ ] Contributing guide
-- [ ] Architecture diagrams
-- [ ] Examples
-
----
-
-# v1.0.0
-
-## Public Release
-
-- [ ] Unit tests
-- [ ] GitHub Actions
-- [ ] PyPI release
-- [ ] GitHub Release
-- [ ] Example projects
-- [ ] Performance benchmarks
-
----
-
-# Future Ideas
-
-## Nice to have
+## Product ideas
 
 - [ ] VS Code extension
 - [ ] GUI
@@ -149,6 +133,4 @@ Rules:
 
 # Current focus
 
-The next issue is:
-
-➡ Interactive review mode
+➡ Unit tests for v1.0.0

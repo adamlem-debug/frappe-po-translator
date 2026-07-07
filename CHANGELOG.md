@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Completed the user, CLI, API, developer, architecture, examples, and troubleshooting documentation.
+- Reorganized the roadmap to focus the next milestone on the v1.0 public release.
+
 ## 0.2.1
 
 - Added glossary list, search, set, remove, import, and export commands.

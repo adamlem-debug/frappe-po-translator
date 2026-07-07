@@ -1,173 +1,121 @@
 # Architecture
 
-po-localizer is built as a modular Python package.
+po-localizer is a modular Python package for AI-assisted GNU gettext localization.
 
-The core idea is:
+## System overview
 
 ```text
 CLI
- ↓
-Localization Engine
- ↓
-Provider
- ↓
-Validation Pipeline
- ↓
-Translation Memory
- ↓
-Output Writer
- ↓
-Validation Pipeline
- ↓
-Translation Memory
- ↓
-Output .po file
+├── translate → LocalizationEngine
+├── stats     → POStatisticsAnalyzer
+├── check     → POChecker
+├── review    → ReviewSession
+├── glossary  → Glossary
+└── memory    → TranslationMemory
+
+LocalizationEngine
+├── OpenAI Structured Outputs
+├── Cost estimator
+├── ValidationPipeline
+├── TranslationMemory
+└── Terminal
 ```
 
-## Main Modules
+See [docs/architecture-diagrams.md](docs/architecture-diagrams.md) for Mermaid diagrams.
+
+## Main modules
 
 ```text
 po_localizer/
-├── cli.py
-├── config.py
-├── cost.py
-├── engine.py
-├── glossary.py
-├── memory.py
-├── models.py
-├── prompts.py
-├── stats.py             # Read-only PO file analysis
-├── terminal.py          # Terminal presentation and user prompts
+├── check.py             # Read-only validation command
+├── cli.py               # Argument parsing and orchestration
+├── config.py            # Environment configuration
+├── cost.py              # Token and cost estimates
+├── engine.py            # Translation workflow
+├── glossary.py          # Glossary storage and management
+├── memory.py            # SQLite translation memory
+├── models.py            # Pydantic structured output models
+├── prompts.py           # Reserved prompt module
+├── review.py            # Interactive review workflow
+├── stats.py             # Read-only PO statistics
+├── terminal.py          # Rich output, prompts, and output policies
 └── validators/
+    ├── base.py
+    ├── pipeline.py
+    ├── placeholder.py
+    ├── html.py
+    ├── markdown.py
+    ├── urls.py
+    └── variable.py
 ```
 
-## PO Statistics
+## Translation flow
 
-`stats.py` performs read-only analysis of PO files.
+1. CLI parses options and constructs dependencies.
+2. Engine loads the PO file.
+3. Active untranslated singular entries are selected.
+4. Valid translation-memory matches are reused.
+5. Cost is estimated for remaining entries.
+6. User confirms unless `--yes` is set.
+7. OpenAI returns structured batches.
+8. Each translation runs through validation.
+9. Accepted entries are written to PO and SQLite memory.
+10. Checkpoints and final summaries are rendered.
 
-The analyzer calculates translation completion and structural metadata
-without modifying the source file. The CLI delegates analysis to
-`POStatisticsAnalyzer`, while `Terminal` renders the report.
+## Validation
 
-## Terminal Output
+The pipeline uses composition. Each validator receives source and target strings and returns `ValidationResult`.
 
-Terminal presentation is isolated in `terminal.py`.
+Current validators protect placeholders, HTML tags, Markdown code/links/images, URLs, and shell variables.
 
-The localization engine delegates user-facing output to `Terminal` rather than formatting CLI output directly. This keeps translation logic separate from presentation and supports future quiet, verbose, color, and progress modes.
+The pipeline rejects invalid output; it never silently repairs it.
 
-`Terminal` also owns normal, quiet, and verbose output policies so the localization engine does not contain presentation-mode conditionals.
+## Translation memory
 
-## Translation Flow
+SQLite is the current backend. Source text is the primary key. Writes are committed immediately.
 
-1. User runs:
+Legacy `translation_memory.json` can be imported once on startup. Migration metadata prevents repeated imports. Existing SQLite values take precedence.
 
-```bash
-po-localizer translate path/to/file.po
-```
+Management operations—search, import, export, statistics, and clear—remain inside `TranslationMemory`.
 
-2. `cli.py` parses arguments.
-3. `engine.py` loads the `.po` file.
-4. Empty `msgstr` entries are selected.
-5. Translation memory is checked first.
-6. Only missing entries are sent to the LLM.
-7. The LLM returns structured output.
-8. Each translation passes through validators.
-9. Valid translations are written to the `.po` file.
-10. Translation memory is updated.
+## Glossary
 
-## Validation Pipeline
+Glossary persistence and validation belong to `Glossary`. The CLI delegates list/set/remove/import/export operations. JSON is UTF-8 and source-to-target mapping based.
 
-The validation pipeline protects `.po` files from unsafe AI output.
+## Read-only commands
 
-Current validators:
+`POStatisticsAnalyzer` and `POChecker` do not mutate PO files.
 
-```text
-PlaceholderValidator
-HTMLValidator
-MarkdownValidator
-URLValidator
-VariableValidator
-```
+`POChecker` reuses the same `ValidationPipeline` as translation and review.
 
-Each validator returns a `ValidationResult`.
+## Review
 
-If any validator fails, the translation is skipped and reported.
+`ReviewSession` presents translated entries through `Terminal`. Accepted or edited entries are checkpointed to a separate output file by default. Edited values must pass validation.
 
-## Translation Memory
+## Terminal boundary
 
-The current translation-memory backend uses SQLite:
+`Terminal` owns:
 
-```text
-translation_memory.db
-```
+- Rich panels/tables
+- semantic colors
+- confirmation prompts
+- progress and ETA
+- quiet/normal/verbose policies
+- command result rendering
 
-The TranslationMemory class exposes a small storage interface:
+Domain modules do not contain presentation-mode conditionals.
 
-```text
-get(source)
-set(source, target)
-save()
-```
+## Provider status
 
-The localization engine depends on this interface rather than SQLite directly.
+OpenAI is currently integrated directly in `LocalizationEngine`. Multi-provider abstraction is a Future Idea, not a v1 requirement.
 
-Each accepted translation is stored using an atomic SQLite UPSERT. The source string is the primary key, and each record includes creation and update timestamps.
-
-The save() method is retained for storage-interface compatibility. SQLite writes are committed immediately, so it currently performs no additional work.
-
-On startup, the SQLite backend checks for the legacy
-`translation_memory.json` file. A successful migration is recorded in
-the SQLite metadata table so the import runs only once.
-
-Migration uses insert-if-missing behavior. Existing SQLite translations
-take precedence over legacy JSON values. The original JSON file is
-never modified or deleted.
-
-Translation-memory management is exposed through dedicated CLI commands:
-
-```text
-memory search
-memory import
-memory export
-memory stats
-memory clear
-```
-
-Search, import, export, statistics, and clear logic remains inside TranslationMemory.
-The CLI only coordinates commands, while Terminal renders results.
-
-JSON imports preserve existing SQLite values by default. Replacement
-requires the explicit --overwrite option. Clearing the memory requires an interactive confirmation unless `--yes` is supplied. The migration metadata is preserved when translations are cleared, preventing legacy JSON data from being re-imported automatically.
-
-## Design Principles
+## Design principles
 
 - Reliability over speed
-- One module = one responsibility
-- One feature = one commit
-- Never silently corrupt placeholders, HTML, or variables
-- Keep provider-specific logic isolated
-- Make validation extensible
-- Keep the CLI simple and predictable
-
-## Future Architecture
-
-Eventually providers should be separated:
-
-```text
-providers/
-├── openai.py
-├── anthropic.py
-├── gemini.py
-└── ollama.py
-```
-
-The translator should depend on a provider interface, not directly on OpenAI.
-
-## Glossary Management
-
-`glossary.py` owns glossary loading, validation, mutation, import, and export.
-The CLI delegates operations while `Terminal` renders results.
-
-## Interactive Review
-
-`review.py` owns the interactive review workflow. It loads translated PO entries, delegates prompts and rendering to `Terminal`, validates edits through `ValidationPipeline`, and writes to a separate reviewed PO file by default.
+- Explicit behavior
+- One module, one responsibility
+- One feature, one commit
+- Composition over inheritance
+- Parameterized SQL only
+- Read-only commands remain read-only
+- Generated output is validated before persistence

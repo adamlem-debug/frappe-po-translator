@@ -1,111 +1,87 @@
 # po-localizer
 
-AI-assisted localization tool for GNU gettext (.po) files.
+AI-assisted localization toolkit for GNU gettext (`.po`) files.
 
-## Features
+`po-localizer` translates missing entries, reuses approved translations from SQLite memory, validates protected syntax, and provides commands for statistics, checking, review, glossary management, and translation-memory management.
 
-- Translate missing strings using GPT
-- Translation memory
-- Glossary support
-- Placeholder validation
+> Status: pre-1.0. The project is functional but still preparing for its first public release.
 
+## Highlights
 
-## Usage
+- Batch translation with OpenAI Structured Outputs
+- Cost estimate and confirmation before API usage
+- SQLite translation memory with legacy JSON migration
+- Placeholder, HTML, Markdown, URL, and variable validation
+- Rich terminal output with progress, ETA, quiet, and verbose modes
+- Read-only `stats` and `check` commands
+- Interactive translation review
+- Glossary and translation-memory management commands
 
-Translate a PO file:
-```bash
-po-localizer translate path/to/file.po
-```
+## Requirements
 
-Skip the confirmation prompt:
-```bash
-po-localizer translate path/to/file.po --yes
-```
+- Python 3.11 or newer
+- An OpenAI API key for the `translate` command
 
-Suppress non-essential output:
-```bash
-po-localizer translate path/to/file.po --quiet
-```
+## Installation
 
-Show additional diagnostics:
-```bash
-po-localizer translate path/to/file.po --verbose
-```
-
-## Translation memory management
-
-Search translation memory:
+Clone the repository and install it in editable mode:
 
 ```bash
-po-localizer memory search "Save"
+git clone https://github.com/adamlem-debug/frappe-po-translator.git
+cd frappe-po-translator
+python -m pip install -e .
 ```
 
-Limit search results:
-```bash
-po-localizer memory search "Save" --limit 10
+Create a `.env` file:
+
+```env
+OPENAI_API_KEY=your_api_key_here
+OPENAI_MODEL=gpt-5.5
 ```
 
-Import translations from JSON while preserving existing entries:
-```bash
-po-localizer memory import translations.json
-```
+`OPENAI_MODEL` is optional and defaults to `gpt-5.5`.
 
-Overwrite existing entries explicitly:
-```bash
-po-localizer memory import translations.json --overwrite
-```
+## Quick start
 
-Export translation memory:
-```bash
-po-localizer memory export translations.json
-```
-
-Show translation-memory statistics:
-```bash
-po-localizer memory stats
-```
-
-Delete all translation-memory entries:
-```bash
-po-localizer memory clear
-```
-
-Skip the clear confirmation explicitly:
-```bash
-po-localizer memory clear --yes
-```
-
-## PO file statistics
-
-Show translation statistics for a PO file:
+Translate missing entries:
 
 ```bash
-po-localizer stats path/to/file.po
+po-localizer translate path/to/messages.po
 ```
 
-The report includes completion, fuzzy and obsolete entries, plural
-entries, comments, and protected content such as placeholders, HTML,
-Markdown, URLs, and variables.
-
-## Currently under active development.
-
-## Glossary management
+Inspect a file without changing it:
 
 ```bash
-po-localizer glossary list
-po-localizer glossary set "Invoice" "Faktura"
-po-localizer glossary remove "Invoice"
-po-localizer glossary import glossary.json
-po-localizer glossary export glossary.json
+po-localizer stats path/to/messages.po
+po-localizer check path/to/messages.po
 ```
 
-## Interactive review
-
-Review translated entries without modifying the source file:
+Review existing translations interactively:
 
 ```bash
-po-localizer review path/to/file.po
+po-localizer review path/to/messages.po
 ```
 
-Use `--output` to choose the reviewed file and `--limit` for a shorter session.
-Actions are accept, edit, skip, and quit. Edited translations pass through the validation pipeline before being saved.
+## Documentation
+
+- [Getting started](docs/getting-started.md)
+- [User guide](docs/user-guide.md)
+- [CLI reference](docs/cli-reference.md)
+- [Validation](docs/validators.md)
+- [Translation memory](docs/translation-memory.md)
+- [Glossaries](docs/glossaries.md)
+- [Developer guide](docs/developer-guide.md)
+- [API reference](docs/api-reference.md)
+- [Architecture diagrams](docs/architecture-diagrams.md)
+- [Examples](docs/examples.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Roadmap](docs/roadmap.md)
+- [Contributing](CONTRIBUTING.md)
+
+## Safety model
+
+Generated translations are never silently repaired. Each accepted translation must pass the validation pipeline. Invalid translations are skipped and reported.
+
+## License
+
+See [LICENSE](LICENSE).
