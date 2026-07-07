@@ -36,7 +36,7 @@ Rules:
 - [x] Rich terminal output
 - [x] Colored logging
 - [x] Better progress bar
-- [ ] ETA estimation
+- [x] ETA estimation
 - [ ] Better cost breakdown
 - [ ] `--yes` switch (skip confirmation)
 - [ ] Quiet mode

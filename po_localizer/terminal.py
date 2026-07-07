@@ -11,6 +11,8 @@ from rich.progress import (
     SpinnerColumn,
     TaskProgressColumn,
     TextColumn,
+    TimeElapsedColumn,
+    TimeRemainingColumn,
 )
 from rich.prompt import Confirm
 from rich.table import Table
@@ -110,6 +112,10 @@ class Terminal:
             BarColumn(),
             MofNCompleteColumn(),
             TaskProgressColumn(),
+            TimeElapsedColumn(),
+            TextColumn("elapsed"),
+            TimeRemainingColumn(),
+            TextColumn("remaining"),
             console=self.console,
         )
 
