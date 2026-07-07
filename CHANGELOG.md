@@ -4,6 +4,7 @@
 
 - Added structured terminal output using Rich panels and tables.
 - Added semantic colored terminal messages and status panels.
+- Replaced the tqdm progress indicator with a Rich batch progress bar.
 
 ## 0.1.7
 

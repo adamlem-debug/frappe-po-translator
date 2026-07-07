@@ -1,5 +1,4 @@
 polib
 openai
 python-dotenv
-tqdm
 rich

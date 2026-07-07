@@ -1,8 +1,17 @@
-from collections.abc import Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 
 from rich.console import Console
 from rich.panel import Panel
+from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
+    Progress,
+    SpinnerColumn,
+    TaskProgressColumn,
+    TextColumn,
+)
 from rich.prompt import Confirm
 from rich.table import Table
 from rich.text import Text
@@ -89,6 +98,31 @@ class Terminal:
 
     def confirm_translation(self) -> bool:
         return Confirm.ask("Proceed?", default=False, console=self.console)
+    
+    @contextmanager
+    def translation_progress(
+        self,
+        total_batches: int,
+    ) -> Iterator[Callable[[], None]]:
+        progress = Progress(
+            SpinnerColumn(style="blue"),
+            TextColumn("[bold blue]Translating[/]"),
+            BarColumn(),
+            MofNCompleteColumn(),
+            TaskProgressColumn(),
+            console=self.console,
+        )
+
+        with progress:
+            task_id = progress.add_task(
+                "Translating",
+                total=total_batches,
+            )
+
+            def advance() -> None:
+                progress.advance(task_id)
+
+            yield advance
 
     def print_retry(
         self,

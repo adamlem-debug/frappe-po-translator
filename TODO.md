@@ -35,7 +35,7 @@ Rules:
 
 - [x] Rich terminal output
 - [x] Colored logging
-- [ ] Better progress bar
+- [x] Better progress bar
 - [ ] ETA estimation
 - [ ] Better cost breakdown
 - [ ] `--yes` switch (skip confirmation)
@@ -151,4 +151,4 @@ Rules:
 
 The next issue is:
 
-➡ Colored logging
+➡ ETA estimation

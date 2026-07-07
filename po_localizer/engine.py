@@ -6,7 +6,6 @@ from pathlib import Path
 
 import polib
 from openai import OpenAI
-from tqdm import tqdm
 
 from po_localizer.config import OPENAI_API_KEY, OPENAI_MODEL
 from po_localizer.validators import ValidationPipeline
@@ -142,7 +141,7 @@ Strings:
 
         if api_needed:
             estimate = estimate_cost(
-                strings=[e.msgid for e in api_needed],
+                strings=[entry.msgid for entry in api_needed],
                 model=OPENAI_MODEL,
                 batch_size=self.batch_size,
             )
@@ -159,45 +158,70 @@ Strings:
                 self.terminal.print_cancelled()
                 return
 
-        for start in tqdm(range(0, len(api_needed), self.batch_size), desc="Translating"):
-            batch = api_needed[start:start + self.batch_size]
+        if api_needed:
+            batch_starts = range(
+                0,
+                len(api_needed),
+                self.batch_size,
+            )
+            total_batches = len(batch_starts)
 
-            try:
-                result = self.translate_batch(batch)
-            except Exception as error:
-                self.terminal.print_api_error(error)
-                po.save(str(output_path))
-                self.memory.save()
-                sys.exit(1)
+            with self.terminal.translation_progress(
+                total_batches
+            ) as advance:
+                for start in batch_starts:
+                    batch = api_needed[
+                        start:start + self.batch_size
+                    ]
 
-            for i, entry in enumerate(batch):
-                translated_text = result.get(i, "").strip()
+                    try:
+                        result = self.translate_batch(batch)
+                    except Exception as error:
+                        self.terminal.print_api_error(error)
+                        po.save(str(output_path))
+                        self.memory.save()
+                        sys.exit(1)
 
-                if not translated_text:
-                    skipped += 1
-                    continue
+                    for i, entry in enumerate(batch):
+                        translated_text = result.get(i, "").strip()
 
-                validation = self.validator.validate(entry.msgid, translated_text)
-                if not validation.ok:
-                    self.terminal.print_validation_failure(
-                        message=validation.message,
-                        source=entry.msgid,
-                        target=translated_text,
-                    )
+                        if not translated_text:
+                            skipped += 1
+                            continue
 
-                    validator_name = validation.validator or "unknown"
-                    validation_failures[validator_name] += 1
+                        validation = self.validator.validate(
+                            entry.msgid,
+                            translated_text,
+                        )
 
-                    skipped += 1
-                    continue
+                        if not validation.ok:
+                            self.terminal.print_validation_failure(
+                                message=validation.message,
+                                source=entry.msgid,
+                                target=translated_text,
+                            )
 
-                entry.msgstr = translated_text
-                self.memory.set(entry.msgid, translated_text)
-                translated += 1
+                            validator_name = (
+                                validation.validator or "unknown"
+                            )
+                            validation_failures[
+                                validator_name
+                            ] += 1
 
-            po.save(str(output_path))
-            self.memory.save()
-            time.sleep(0.3)
+                            skipped += 1
+                            continue
+
+                        entry.msgstr = translated_text
+                        self.memory.set(
+                            entry.msgid,
+                            translated_text,
+                        )
+                        translated += 1
+
+                    po.save(str(output_path))
+                    self.memory.save()
+                    advance()
+                    time.sleep(0.3)
 
         po.save(str(output_path))
         self.memory.save()

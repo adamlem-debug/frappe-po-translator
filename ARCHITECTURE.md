@@ -55,7 +55,7 @@ po-localizer translate path/to/file.po
 ```
 
 2. `cli.py` parses arguments.
-3. `translator.py` loads the `.po` file.
+3. `engine.py` loads the `.po` file.
 4. Empty `msgstr` entries are selected.
 5. Translation memory is checked first.
 6. Only missing entries are sent to the LLM.
