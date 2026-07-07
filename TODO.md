@@ -15,7 +15,7 @@ Rules:
 
 - Renamed translator.py → engine.py
 
-# 🚀 Current milestone (v0.1.8)
+# Completed milestone (v0.1.7)
 
 ## Validation Pipeline
 
@@ -29,7 +29,7 @@ Rules:
 
 ---
 
-# v0.1.8
+# Completed milestone (v0.1.8)
 
 ## User Experience
 
@@ -42,13 +42,13 @@ Rules:
 - [x] Quiet mode
 - [x] Verbose mode
 
----
+# 🚀 Current milestone (v0.2.0)
 
 # v0.2.0
 
 ## Translation Memory
 
-- [ ] SQLite backend
+- [x] SQLite backend
 - [ ] Automatic migration from JSON
 - [ ] Search translation memory
 - [ ] Import translation memory

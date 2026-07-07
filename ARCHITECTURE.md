@@ -75,15 +75,9 @@ Current validators:
 ```text
 PlaceholderValidator
 HTMLValidator
-```
-
-Planned validators:
-
-```text
 MarkdownValidator
 URLValidator
 VariableValidator
-ICUPluralValidator
 ```
 
 Each validator returns a `ValidationResult`.
@@ -92,19 +86,27 @@ If any validator fails, the translation is skipped and reported.
 
 ## Translation Memory
 
-Current implementation:
+The current translation-memory backend uses SQLite:
 
 ```text
-translation_memory.json
+translation_memory.db
 ```
 
-Planned implementation:
+The TranslationMemory class exposes a small storage interface:
 
 ```text
-SQLite database
+get(source)
+set(source, target)
+save()
 ```
 
-The memory stores previously approved translations so future runs avoid unnecessary API calls and maintain consistency.
+The localization engine depends on this interface rather than SQLite directly.
+
+Each accepted translation is stored using an atomic SQLite UPSERT. The source string is the primary key, and each record includes creation and update timestamps.
+
+The save() method is retained for storage-interface compatibility. SQLite writes are committed immediately, so it currently performs no additional work.
+
+Automatic migration from the legacy JSON translation memory is planned separately.
 
 ## Design Principles
 

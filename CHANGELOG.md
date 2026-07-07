@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Replaced JSON translation memory storage with a SQLite backend.
+
 ## 0.1.8
 
 - Added structured terminal output using Rich panels and tables.
