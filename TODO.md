@@ -23,7 +23,7 @@ Rules:
 - [x] HTML validator
 - [x] Markdown validator
 - [x] URL validator
-- [ ] Variable validator
+- [x] Variable validator
 - [ ] Better validation error messages
 - [ ] Validation summary at end of translation
 

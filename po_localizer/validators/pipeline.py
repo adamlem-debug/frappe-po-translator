@@ -3,6 +3,7 @@ from po_localizer.validators.html import HTMLValidator
 from po_localizer.validators.markdown import MarkdownValidator
 from po_localizer.validators.placeholder import PlaceholderValidator
 from po_localizer.validators.urls import URLValidator
+from po_localizer.validators.variable import VariableValidator
 
 
 class ValidationPipeline:
@@ -12,6 +13,7 @@ class ValidationPipeline:
             HTMLValidator(),
             MarkdownValidator(),
             URLValidator(),
+            VariableValidator(),
         ]
 
     def validate(self, source: str, target: str) -> ValidationResult:
