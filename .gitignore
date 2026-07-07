@@ -31,3 +31,9 @@ Thumbs.db
 translation_memory.db
 translation_memory.db-shm
 translation_memory.db-wal.coverage
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
