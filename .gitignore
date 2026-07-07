@@ -30,4 +30,4 @@ Thumbs.db
 # Translation memory
 translation_memory.db
 translation_memory.db-shm
-translation_memory.db-wal
+translation_memory.db-wal.coverage
