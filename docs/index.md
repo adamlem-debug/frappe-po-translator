@@ -21,4 +21,6 @@
 - [Internal API reference](api-reference.md)
 - [Architecture diagrams](architecture-diagrams.md)
 - [Roadmap](roadmap.md)
+- [Release checklist](release-checklist.md)
+- [Publishing to PyPI](publishing.md)
 - [Contributing](../CONTRIBUTING.md)

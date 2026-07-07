@@ -1,0 +1,16 @@
+include ARCHITECTURE.md
+include CHANGELOG.md
+include CONTRIBUTING.md
+include LICENSE
+include PROJECT.md
+include README.md
+include TODO.md
+include VISION.md
+recursive-include docs *.md
+recursive-include tests *.py
+global-exclude __pycache__
+global-exclude *.py[cod]
+global-exclude .env
+global-exclude .coverage*
+global-exclude translation_memory.db*
+global-exclude translation_memory.json

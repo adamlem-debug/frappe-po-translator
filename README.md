@@ -4,7 +4,7 @@ AI-assisted localization toolkit for GNU gettext (`.po`) files.
 
 `po-localizer` translates missing entries, reuses approved translations from SQLite memory, validates protected syntax, and provides commands for statistics, checking, review, glossary management, and translation-memory management.
 
-> Status: pre-1.0. The project is functional but still preparing for its first public release.
+> Status: v1.0 release candidate. Packaging and publication checks are in progress.
 
 ## Highlights
 
@@ -24,7 +24,13 @@ AI-assisted localization toolkit for GNU gettext (`.po`) files.
 
 ## Installation
 
-Clone the repository and install it in editable mode:
+Install from PyPI after the public release:
+
+```bash
+python -m pip install po-localizer
+```
+
+For development, clone the repository and install it in editable mode:
 
 ```bash
 git clone https://github.com/adamlem-debug/frappe-po-translator.git
@@ -76,6 +82,8 @@ po-localizer review path/to/messages.po
 - [Examples](docs/examples.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Roadmap](docs/roadmap.md)
+- [Release checklist](docs/release-checklist.md)
+- [Publishing to PyPI](docs/publishing.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## Safety model

@@ -1,30 +1,72 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "po-localizer"
-version = "0.1.0"
-description = "AI-assisted PO file localization tool"
+dynamic = ["version"]
+description = "AI-assisted localization toolkit for GNU gettext PO files"
+readme = "README.md"
 requires-python = ">=3.11"
-dependencies = [
-    "polib",
-    "openai",
-    "python-dotenv",
-    "rich"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Adam Lemesányi", email = "alemesanyi@gmail.com" },
 ]
+keywords = [
+    "gettext",
+    "localization",
+    "translation",
+    "po-files",
+    "i18n",
+    "openai",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Internationalization",
+    "Topic :: Software Development :: Localization",
+]
+dependencies = [
+    "openai>=1.0",
+    "polib>=1.2",
+    "python-dotenv>=1.0",
+    "rich>=13.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/adamlem-debug/frappe-po-translator"
+Documentation = "https://github.com/adamlem-debug/frappe-po-translator/tree/main/docs"
+Repository = "https://github.com/adamlem-debug/frappe-po-translator.git"
+Issues = "https://github.com/adamlem-debug/frappe-po-translator/issues"
+Changelog = "https://github.com/adamlem-debug/frappe-po-translator/blob/main/CHANGELOG.md"
 
 [project.scripts]
 po-localizer = "po_localizer.cli:main"
-
-[tool.setuptools.packages.find]
-include = ["po_localizer*"]
-
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
 
 [project.optional-dependencies]
 test = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
 ]
+release = [
+    "build>=1.2",
+    "twine>=5.1",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "po_localizer.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["po_localizer*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

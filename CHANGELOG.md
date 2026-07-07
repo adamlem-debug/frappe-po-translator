@@ -2,6 +2,7 @@
 
 ## 1.0.0
 
+- Prepared package metadata, build verification, and trusted PyPI publishing automation.
 - Added a permanent pytest suite, coverage checks, and cross-platform GitHub Actions CI.
 
 ## 0.6.0

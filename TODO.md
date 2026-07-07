@@ -83,7 +83,7 @@ Rules:
 
 - [x] Unit tests
 - [x] GitHub Actions
-- [ ] Normalize package version and metadata
+- [x] Normalize package version and metadata
 - [ ] PyPI release
 - [ ] GitHub release
 - [ ] Example project / fixtures
@@ -133,4 +133,4 @@ Rules:
 
 # Current focus
 
-➡ Unit tests for v1.0.0
+➡ Example project / fixtures

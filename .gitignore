@@ -13,11 +13,25 @@ venv/
 # Editable install metadata
 *.egg-info/
 
+# Build and release artifacts
+build/
+dist/
+
 # Translation memory
 translation_memory.json
+translation_memory.db
+translation_memory.db-shm
+translation_memory.db-wal
 
 # Generated translation files
 *_translated.po
+*_reviewed.po
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 
 # IDE
 .vscode/
@@ -26,14 +40,3 @@ translation_memory.json
 # OS
 .DS_Store
 Thumbs.db
-
-# Translation memory
-translation_memory.db
-translation_memory.db-shm
-translation_memory.db-wal.coverage
-
-# Coverage
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
