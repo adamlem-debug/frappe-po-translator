@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from po_localizer.check import POCheckResult
     from po_localizer.memory import ImportResult, MemoryEntry
     from po_localizer.stats import POStatistics
 
@@ -330,6 +331,123 @@ class Terminal:
         )
 
 
+
+
+    def print_po_check_result(
+        self,
+        result: "POCheckResult",
+    ) -> None:
+        if result.is_valid:
+            table = Table(
+                show_header=False,
+                box=None,
+                padding=(0, 1),
+            )
+            table.add_column("Field", style="bold")
+            table.add_column("Value", justify="right")
+
+            table.add_row("File", str(result.path))
+            table.add_row(
+                "Checked translations",
+                f"{result.checked_translations:,}",
+            )
+            table.add_row(
+                "Skipped untranslated",
+                f"{result.skipped_untranslated:,}",
+            )
+            table.add_row("Validation issues", "0")
+
+            self.console.print(
+                Panel(
+                    table,
+                    title="PO validation passed",
+                    title_align="left",
+                    border_style="green",
+                    expand=False,
+                )
+            )
+            return
+
+        for issue in result.issues:
+            location = f"Entry {issue.entry_number}"
+
+            if issue.plural_index is not None:
+                location += (
+                    f", plural form {issue.plural_index}"
+                )
+
+            body = Text()
+            body.append(f"{issue.message}\n\n")
+            body.append("Location: ", style="bold")
+            body.append(f"{location}\n")
+            body.append("Source:\n", style="bold")
+            body.append(f"{issue.source}\n\n")
+            body.append("Translation:\n", style="bold")
+            body.append(issue.translation)
+
+            self.console.print(
+                Panel(
+                    body,
+                    title="Validation issue",
+                    title_align="left",
+                    border_style="yellow",
+                    expand=False,
+                )
+            )
+
+        summary = Table(
+            show_header=True,
+            header_style="bold yellow",
+        )
+        summary.add_column("Validator")
+        summary.add_column("Issues", justify="right")
+
+        for validator_name, count in (
+            result.issue_counts.items()
+        ):
+            summary.add_row(
+                validator_name,
+                str(count),
+            )
+
+        summary.add_section()
+        summary.add_row(
+            "Total",
+            str(len(result.issues)),
+        )
+
+        details = Table(
+            show_header=False,
+            box=None,
+            padding=(0, 1),
+        )
+        details.add_column("Field", style="bold")
+        details.add_column("Value", justify="right")
+
+        details.add_row("File", str(result.path))
+        details.add_row(
+            "Checked translations",
+            f"{result.checked_translations:,}",
+        )
+        details.add_row(
+            "Skipped untranslated",
+            f"{result.skipped_untranslated:,}",
+        )
+
+        content = Table.grid(padding=(0, 0))
+        content.add_row(details)
+        content.add_row("")
+        content.add_row(summary)
+
+        self.console.print(
+            Panel(
+                content,
+                title="PO validation failed",
+                title_align="left",
+                border_style="yellow",
+                expand=False,
+            )
+        )
 
     def print_po_statistics(
         self,

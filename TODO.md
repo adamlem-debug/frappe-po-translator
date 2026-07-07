@@ -61,7 +61,7 @@ Rules:
 ## Commands
 
 - [x] stats
-- [ ] check
+- [x] check
 - [ ] review
 - [ ] glossary
 - [ ] memory

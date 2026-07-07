@@ -3,6 +3,7 @@
 ## 0.2.1
 
 - Added a `stats` command for PO translation and content statistics.
+- Added a read-only `check` command for validating existing PO translations.
 
 ## 0.2.0
 

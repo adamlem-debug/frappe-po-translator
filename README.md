@@ -72,4 +72,16 @@ The report includes completion, fuzzy and obsolete entries, plural
 entries, comments, and protected content such as placeholders, HTML,
 Markdown, URLs, and variables.
 
+## Validate a PO file
+
+Check existing translations without modifying the file:
+
+```bash
+po-localizer check path/to/file.po
+```
+
+The command validates placeholders, HTML, Markdown, URLs, and variables.
+It exits with status 1 when validation issues are found, making it
+suitable for scripts and CI pipelines.
+
 ## Currently under active development.

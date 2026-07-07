@@ -28,6 +28,7 @@ Output .po file
 
 ```text
 po_localizer/
+├── check.py             # Read-only validation of translated PO entries
 ├── cli.py
 ├── config.py
 ├── cost.py
@@ -48,6 +49,17 @@ po_localizer/
 The analyzer calculates translation completion and structural metadata
 without modifying the source file. The CLI delegates analysis to
 `POStatisticsAnalyzer`, while `Terminal` renders the report.
+
+## PO Validation Command
+
+`check.py` performs read-only validation of existing PO translations.
+
+`POChecker` loads translated, non-obsolete entries and runs each
+source/translation pair through the existing `ValidationPipeline`.
+It returns structured validation issues to the CLI.
+
+The command never modifies the PO file. A failed check returns a
+non-zero exit code, allowing it to be used in CI workflows.
 
 ## Terminal Output
 
